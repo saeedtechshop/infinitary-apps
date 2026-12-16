@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "crew-shells-keep-their-environment",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Crewmates keep their own tools on Macs set up with nix-darwin",
+      "body": "On a Mac set up with nix-darwin, a command that started another shell could lose the crewmate's task commands and your installed programs. It now keeps them. Also, an app you start from another agent's terminal no longer hands that agent's session on to your crewmates.",
+      "noPicture": "No screen changes: only what a crewmate's commands can find and see.",
+      "noDocsSite": "No page describes a crewmate's shell environment; this fix makes it match the person's own terminal as already promised.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

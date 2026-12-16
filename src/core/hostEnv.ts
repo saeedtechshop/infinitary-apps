@@ -1,5 +1,6 @@
 import { delimiter, win32 } from "node:path";
 import { SETTING_PREFIXES } from "../shared/envSettings";
+import { CREW_SHELL_PROGRAM } from "./axi/names";
 import { hostPlatform } from "./platform";
 import { DEV_STARTER_SETTING } from "./update/devStarter";
 import { installerDirs, type LoginShellMiss, readLoginShellPath } from "./userBin";
@@ -52,6 +53,8 @@ export type LoginPathCapture = {
    * from the same ask. Never logged: a header key holds a token.
    */
   claudeKeys?: Readonly<Record<string, string>>;
+  /** What nix-darwin set up in that shell (`NIX_DARWIN_COMMAND` in `userBin.ts`). */
+  nixDarwin?: Readonly<Record<string, string>>;
   interactiveMiss?: LoginShellMiss;
   /** Why the login-only ask did not answer, when it was needed and did not. */
   loginMiss?: LoginShellMiss;
@@ -159,7 +162,12 @@ async function runCapture(env: NodeJS.ProcessEnv): Promise<LoginPathCapture> {
   if ("entries" in first) {
     // The fallback's shell is still running; its answer is not needed.
     void login;
-    return { source: "interactive", entries: first.entries, claudeKeys: first.claudeKeys };
+    return {
+      source: "interactive",
+      entries: first.entries,
+      claudeKeys: first.claudeKeys,
+      nixDarwin: first.nixDarwin,
+    };
   }
   const second = await login;
   if ("entries" in second) {
@@ -167,6 +175,7 @@ async function runCapture(env: NodeJS.ProcessEnv): Promise<LoginPathCapture> {
       source: "login",
       entries: second.entries,
       claudeKeys: second.claudeKeys,
+      nixDarwin: second.nixDarwin,
       interactiveMiss: first.miss,
     };
   }
@@ -552,13 +561,53 @@ export const REPOSITORY_GIT_VARIABLES = [
 ] as const;
 
 /**
+ * What a terminal hands only its own children, which an app started from one
+ * inherits: the names a Claude client writes into each shell it runs
+ * (measured on Claude Code 2.1.350), the version the Agent SDK sets only where
+ * none is set, and Firstmate's and Herdr's names. A child handed them answers
+ * to the outer session. Dropped by name: every other `CLAUDE_CODE_*` variable
+ * is the person's own setting.
+ */
+const PARENT_ONLY_VARIABLES = [
+  "AI_AGENT",
+  "CLAUDECODE",
+  "CLAUDE_AGENT_SDK_VERSION",
+  "CLAUDE_CODE_CHILD_NOTES_DIR",
+  "CLAUDE_CODE_CHILD_SESSION",
+  "CLAUDE_CODE_ENTRYPOINT",
+  "CLAUDE_CODE_EXECPATH",
+  "CLAUDE_CODE_MESSAGING_SOCKET",
+  "CLAUDE_CODE_MESSAGING_TOKEN",
+  "CLAUDE_CODE_SESSION_ATTENDED",
+  "CLAUDE_CODE_SESSION_ID",
+  "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS",
+  "CLAUDE_EFFORT",
+  "CLAUDE_PID",
+];
+const PARENT_ONLY_PREFIXES = ["FM_", "HERDR_"];
+
+/** Takes the parent's own names out of an inherited environment. */
+function dropParentOnly(env: NodeJS.ProcessEnv): void {
+  for (const name of PARENT_ONLY_VARIABLES) delete env[name];
+  for (const name of Object.keys(env)) {
+    if (PARENT_ONLY_PREFIXES.some((prefix) => name.startsWith(prefix))) delete env[name];
+  }
+  // Another app's crew shell would pass for the person's own prefix (`withCrewShell`).
+  if (win32.basename(env.CLAUDE_CODE_SHELL_PREFIX ?? "") === CREW_SHELL_PROGRAM) {
+    delete env.CLAUDE_CODE_SHELL_PREFIX;
+  }
+}
+
+/**
  * The process environment with the git environment and `extra` laid over
  * it, and the host search path. Every spawn site in the core builds its
  * child's environment here. `INFINITARY_GIT_DIR` tells the app's `git` on the
  * search path (`git-bin/git`, `scripts/git-launcher.c`) which tree to run.
  * Nothing that chooses a repository is inherited
  * (`REPOSITORY_GIT_VARIABLES`); a caller that wants one, such as a scratch
- * index, names it in `extra`.
+ * index, names it in `extra`. Nor is what the parent meant for itself
+ * (`dropParentOnly`). What nix-darwin set up in the person's shell is added
+ * where the process lacks it (`LoginPathCapture.nixDarwin`).
  */
 export function hostEnv(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   // An app started from a Pi shell inherits that shell's limit and id. A
@@ -577,7 +626,9 @@ export function hostEnv(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   for (const name of INHERITED_GIT_ROUTE) delete inherited[name];
   // An older app's helper printed its sign-in; a child of this one never names it.
   if (/git-askpass$/.test(inherited.GIT_ASKPASS ?? "")) delete inherited.GIT_ASKPASS;
+  dropParentOnly(inherited);
   return {
+    ...captured?.nixDarwin,
     ...inherited,
     // The route's settings read its host lists from the sign-ins folder and
     // the projects table at each call; `extra` naming its own replaces them,

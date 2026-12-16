@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { realpath } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -426,5 +426,158 @@ describe("hostEnv (no repository chosen by whoever started the app)", () => {
         else process.env[name] = value;
       }
     }
+  });
+});
+
+/** Run `body` with these variables set, or unset where `undefined`, then put the old ones back. */
+async function withProcessEnv(
+  values: Readonly<Record<string, string | undefined>>,
+  body: () => void | Promise<void>,
+): Promise<void> {
+  const saved = Object.keys(values).map((name) => [name, process.env[name]] as const);
+  const set = (name: string, value: string | undefined) => {
+    if (value === undefined) delete process.env[name];
+    else process.env[name] = value;
+  };
+  for (const [name, value] of Object.entries(values)) set(name, value);
+  try {
+    await body();
+  } finally {
+    for (const [name, value] of saved) set(name, value);
+  }
+}
+
+/**
+ * nix-darwin's shell startup files replace PATH in every shell whose
+ * environment lacks their marker, and an app opened from the Dock lacks it, so
+ * a crewmate's inner shell lost the task commands. The marker stops the whole
+ * file from running again, so everything that file exports comes with it.
+ */
+describe("hostEnv (a Mac managed by nix-darwin)", () => {
+  const MARKER = "__NIX_DARWIN_SET_ENVIRONMENT_DONE";
+  const EXPORTED = [MARKER, "NIX_SSL_CERT_FILE", "XDG_DATA_DIRS", "COMPANY_TOOL_HOME", "UNSET_ONE"];
+  const CLEAN = Object.fromEntries(
+    [...EXPORTED, "UNRELATED_SECRET"].map((name) => [name, undefined]),
+  );
+
+  /** A shell whose startup ran set-environment (`marked`), and the two files that name it. */
+  function nixShell(marked: boolean): string {
+    const dir = scratch();
+    const setEnvironment = join(dir, "abc-set-environment");
+    const zshenv = join(dir, "zshenv");
+    writeFileSync(
+      setEnvironment,
+      [
+        `export ${MARKER}=1`,
+        "export PATH=/nix/only",
+        'export NIX_SSL_CERT_FILE="/etc/ssl/certs/ca-certificates.crt"',
+        'export XDG_DATA_DIRS="$HOME/.nix-profile/share"',
+        'export COMPANY_TOOL_HOME="/opt/company"',
+        "export TERM=$TERM",
+        'export UNSET_ONE="gone"',
+        "",
+      ].join("\n"),
+    );
+    writeFileSync(zshenv, `if true; then\n  . ${setEnvironment}\nfi\n`);
+    const startup = [
+      `export INFINITARY_SYSTEM_ZSHENV='${zshenv}'`,
+      marked ? `export ${MARKER}=1` : ":",
+      "export NIX_SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt",
+      "export XDG_DATA_DIRS=/from/the/shell",
+      "export COMPANY_TOOL_HOME=/opt/company",
+      "export UNRELATED_SECRET=do-not-read",
+    ].join("\n");
+    return writeLoginShellStub(join(dir, "shell"), { interactive: startup }).shell;
+  }
+
+  beforeEach(() => resetLoginPathForTests());
+  afterEach(() => resetLoginPathForTests());
+
+  it("gives a child the marker and what set-environment exports, where the app lacks them", async () => {
+    await withProcessEnv({ ...CLEAN, PATH: SYSTEM_PATH, SHELL: nixShell(true) }, async () => {
+      await captureLoginPath();
+      const env = hostEnv();
+      expect(env[MARKER]).toBe("1");
+      expect(env.NIX_SSL_CERT_FILE).toBe("/etc/ssl/certs/ca-certificates.crt");
+      expect(env.XDG_DATA_DIRS).toBe("/from/the/shell");
+      expect(env.COMPANY_TOOL_HOME).toBe("/opt/company");
+      expect(env.UNRELATED_SECRET).toBeUndefined();
+      expect(env.UNSET_ONE).toBeUndefined();
+      expect(env.PATH).not.toContain("/nix/only");
+      expect(env.TERM).toBe(process.env.TERM);
+    });
+  });
+
+  it("keeps the app's own value over the shell's", async () => {
+    const own = { ...CLEAN, XDG_DATA_DIRS: "/the/app/has/this" };
+    await withProcessEnv({ ...own, PATH: SYSTEM_PATH, SHELL: nixShell(true) }, async () => {
+      await captureLoginPath();
+      expect(hostEnv().XDG_DATA_DIRS).toBe("/the/app/has/this");
+      expect(hostEnv()[MARKER]).toBe("1");
+    });
+  });
+
+  it("adds nothing on a Mac whose shell carries no marker", async () => {
+    await withProcessEnv({ ...CLEAN, PATH: SYSTEM_PATH, SHELL: nixShell(false) }, async () => {
+      const capture = await captureLoginPath();
+      expect(capture.nixDarwin).toBeUndefined();
+      const env = hostEnv();
+      for (const name of EXPORTED) expect(env[name], name).toBeUndefined();
+    });
+  });
+});
+
+/**
+ * An app started from an agent's terminal inherits what that terminal hands
+ * only its own children: a Claude client's session and messaging names, and
+ * Firstmate's and Herdr's. A crewmate handed them on answers to the outer
+ * session, and an outer crew shell prefix switches this app's own guard off.
+ */
+describe("hostEnv (no marker of the terminal that started the app)", () => {
+  const PARENT_ONLY = [
+    "CLAUDECODE",
+    "AI_AGENT",
+    "CLAUDE_AGENT_SDK_VERSION",
+    "CLAUDE_CODE_CHILD_NOTES_DIR",
+    "CLAUDE_CODE_CHILD_SESSION",
+    "CLAUDE_CODE_ENTRYPOINT",
+    "CLAUDE_CODE_EXECPATH",
+    "CLAUDE_CODE_MESSAGING_SOCKET",
+    "CLAUDE_CODE_MESSAGING_TOKEN",
+    "CLAUDE_CODE_SESSION_ATTENDED",
+    "CLAUDE_CODE_SESSION_ID",
+    "CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS",
+    "CLAUDE_EFFORT",
+    "CLAUDE_PID",
+    "FM_HOME",
+    "FM_TASK_ID",
+    "HERDR_PANE_ID",
+    "HERDR_SOCKET_PATH",
+  ];
+  const PERSONS = {
+    CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION: "false",
+    CLAUDE_CODE_MAX_OUTPUT_TOKENS: "9000",
+    CLAUDE_CODE_USE_BEDROCK: "1",
+  };
+
+  it("hands a child none of them, and keeps the person's own Claude settings", async () => {
+    const outer = Object.fromEntries(PARENT_ONLY.map((name) => [name, "outer"]));
+    await withProcessEnv({ ...outer, ...PERSONS }, () => {
+      const env = hostEnv();
+      for (const name of PARENT_ONLY) expect(env[name], name).toBeUndefined();
+      expect(env).toMatchObject(PERSONS);
+      // What the app itself lays over a child stays, whatever its name.
+      expect(hostEnv({ FM_PROBE_FILE: "/probe" }).FM_PROBE_FILE).toBe("/probe");
+    });
+  });
+
+  it("drops another app's crew shell prefix and keeps the person's own", async () => {
+    const outer = "/Applications/Outer.app/Contents/Resources/axi-bin/infinitary-crew-shell";
+    await withProcessEnv({ CLAUDE_CODE_SHELL_PREFIX: outer }, () => {
+      expect(hostEnv().CLAUDE_CODE_SHELL_PREFIX).toBeUndefined();
+    });
+    await withProcessEnv({ CLAUDE_CODE_SHELL_PREFIX: "/Users/sam/bin/my-prefix" }, () => {
+      expect(hostEnv().CLAUDE_CODE_SHELL_PREFIX).toBe("/Users/sam/bin/my-prefix");
+    });
   });
 });
