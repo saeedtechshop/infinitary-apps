@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "paths-with-accents-are-recognized",
+      "kind": "fix",
+      "area": "other",
+      "title": "Folders with accented or non-Latin names are recognized on a Mac",
+      "body": "Where your home folder, data folder or the app's own folder had a letter such as é or ü in its name, the app could think a folder was free while a leftover program still worked in it, and could fail to recognize its own window.",
+      "noPicture": "No screen changes: only how the app reads the system's list of running programs.",
+      "noDocsSite": "No page names a limit on folder names; this fix removes one that was not meant.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
