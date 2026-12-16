@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "closed-tasks-delete-read-only-folders",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "A closed task's files are deleted even where a build made them read-only",
+      "body": "Some build tools, such as Go, leave folders that cannot be written to. A closed task's copy of the project that held one stayed on the disk for good. It is now deleted, including copies left behind earlier.",
+      "noPicture": "No screen changes: only disk space is freed.",
+      "noDocsSite": "No page says which files of a closed task stay; this fix makes the delete finish.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

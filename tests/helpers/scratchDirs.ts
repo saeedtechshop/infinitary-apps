@@ -1,6 +1,7 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { removeAll as removeWhole } from "../../src/core/removeWhole.ts";
 import { recordScratchFolder } from "./runScratchFolders.ts";
 
 /**
@@ -39,7 +40,8 @@ function removeAll(dirs: Set<string>): void {
     try {
       rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
     } catch {
-      // Left for the run's leak report to name.
+      // A folder left read-only; one that still stays is left for the run's leak report to name.
+      removeWhole(dir);
     }
     dirs.delete(dir);
   }

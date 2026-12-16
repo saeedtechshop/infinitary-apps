@@ -856,6 +856,24 @@ describe("worktree deletion off the settle path (character-jank scout)", () => {
     expect(existsSync(again.cwd)).toBe(true);
   });
 
+  it("deletes a tree that holds a folder a build left read-only", async () => {
+    const paths = appPathsFor(scratchDir("infinitary-ws-"));
+    const workspace = new WorkspaceService(paths, { pool: false });
+    const left = join(paths.worktreeTrashDir, "9999aaaa-left");
+    const readOnly = join(left, "pkg", "mod");
+    mkdirSync(readOnly, { recursive: true });
+    writeFileSync(join(readOnly, "file"), "x");
+    chmodSync(readOnly, 0o555);
+    try {
+      workspace.deleteInBackground(left);
+      await workspace.deletionsSettled();
+      expect(existsSync(left)).toBe(false);
+    } finally {
+      // A tree left behind must not fail the run's own cleanup too.
+      if (existsSync(readOnly)) chmodSync(readOnly, 0o755);
+    }
+  });
+
   it("finishes at boot what a quit left half-deleted", async () => {
     const userData = scratchDir("infinitary-ws-");
     const paths = appPathsFor(userData);
