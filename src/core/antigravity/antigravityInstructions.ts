@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ServedInstructions } from "../orchestrator/seat";
+import { skillDescription } from "../pi/skillDescription";
 import { hostPlatform } from "../platform";
 import {
   PERSONAL_RESOURCE_RULES,
@@ -94,6 +95,6 @@ function skillLine(skill: { name: string; dir: string }): string {
   } catch {
     // Unreadable: listed by its name and file alone.
   }
-  const description = /^description:\s*(.+)$/m.exec(head)?.[1]?.trim();
+  const description = skillDescription(head);
   return `- ${skill.name} (${file})${description ? `: ${description}` : ""}`;
 }

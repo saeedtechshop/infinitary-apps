@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "antigravity-skill-descriptions-whole",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Antigravity crewmates read each skill's whole description",
+      "body": "A skill whose description ran over more than one line was listed for an Antigravity crewmate with no description or only its first line, so the crewmate could miss when to use it. The whole description is now listed.",
+      "noPicture": "No screen changes: only what an Antigravity crewmate is told about its skills.",
+      "noDocsSite": "No page says how a skill's description reaches a crewmate; this fix makes Antigravity match the others.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
