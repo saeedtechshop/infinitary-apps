@@ -10,7 +10,9 @@
  * Enterprise Cloud's `<name>.ghe.com` is GitHub by its name alone, and any
  * other host is the kind the caller names in `known` - a host the person
  * signed in to, or one their projects already live on, which only the core
- * knows. A self-hosted GitLab is known the same way.
+ * knows. A self-hosted GitLab is known the same way. A Forgejo server is
+ * known only as the person declared it, by its exact address
+ * (`./forgejoInstances.ts`).
  *
  * An ssh address through a host alias of the person's SSH config (`Host
  * gh-work` with `HostName github.com`) lives on the host the alias names.
@@ -22,6 +24,7 @@
  * network, a sign-in or the SSH config itself.
  */
 
+import { forgejoInstanceAt, hostPage } from "./forgejoInstances.ts";
 import {
   CHANGE_REQUEST_HOSTS,
   changeHostOf,
@@ -30,11 +33,14 @@ import {
   serverFactsAt,
 } from "./forgeKinds.ts";
 
-export type ForgeKind = "github" | "gitlab" | "bitbucket" | "git" | "none";
+export type ForgeKind = "github" | "gitlab" | "bitbucket" | "forgejo" | "git" | "none";
 
 export type ForgeOrigin = {
   kind: ForgeKind;
-  /** The host name, lower case; null when the project lives nowhere else or on a local path. */
+  /**
+   * The host name, lower case; null when the project lives nowhere else or on
+   * a local path. A declared Forgejo instance's names its port too.
+   */
   host: string | null;
   /** The owner path (a GitLab group may nest), when the origin names one. */
   owner?: string;
@@ -54,8 +60,8 @@ export const GITHUB_COM = "github.com";
 /**
  * The kinds whose proposed change is a numbered request the app opens,
  * reads and merges through the host's API, with readiness and a kept merge
- * approval (FI3-304): GitHub's and Bitbucket's pull requests and GitLab's
- * merge requests.
+ * approval (FI3-304): GitHub's, Bitbucket's and Forgejo's pull requests and
+ * GitLab's merge requests.
  * Every other kind sends a branch up, or keeps the work on this Mac. The
  * forge seam binds exactly these kinds to a forge with `pull`
  * (`src/core/forge/index.ts`).
@@ -86,7 +92,7 @@ export function branchComparePage(where: {
   branch: string;
 }): string | null {
   const path = (value: string) => value.split("/").map(encodeURIComponent).join("/");
-  const project = `https://${where.host}/${path(where.owner)}/${encodeURIComponent(where.name)}`;
+  const project = `${hostPage(where.host)}/${path(where.owner)}/${encodeURIComponent(where.name)}`;
   const facts = changeRequestHost(where.kind);
   if (!facts) return null;
   const server = serverFactsAt(where.kind, where.host);
@@ -208,6 +214,12 @@ export function forgeOf(
     .replace(/\.git$/, "")
     .split("/")
     .filter(Boolean);
+  // A Forgejo project is always `owner/name` right under its declared instance.
+  const forgejo = kind === "git" && segments.length === 2 ? forgejoInstanceAt(raw) : undefined;
+  if (forgejo) {
+    host = forgejo.host;
+    kind = "forgejo";
+  }
   if (segments.length < 2) return { kind, host };
   const name = segments.at(-1) as string;
   return { kind, host, owner: segments.slice(0, -1).join("/"), name };

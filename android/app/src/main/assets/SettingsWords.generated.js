@@ -24572,7 +24572,7 @@ ${events}` : prompt;
       })
     )
   });
-  const CHANGE_REQUEST_KINDS = ["github", "gitlab", "bitbucket"];
+  const CHANGE_REQUEST_KINDS = ["github", "gitlab", "bitbucket", "forgejo"];
   const CHANGE_REQUEST_HOSTS = {
     github: {
       kind: "github",
@@ -24663,6 +24663,25 @@ ${events}` : prompt;
         batches: true,
         api: "bitbucket-data-center"
       }
+    },
+    /**
+     * Forgejo on a server the person declared (`docs/forge.md`, "Forgejo"):
+     * no name alone makes a host this kind, and the app keeps no sign-in for it.
+     */
+    forgejo: {
+      kind: "forgejo",
+      publicHost: "",
+      // i18n-exempt: Forgejo's own name for a proposed change
+      changeWord: "pull request",
+      handle: "pr",
+      numberPrefix: "#",
+      requestPath: "pulls",
+      requestPaths: ["pulls"],
+      comparePath: "compare",
+      foldsNames: true,
+      draftTitlePrefix: "WIP: ",
+      quickActions: false,
+      batches: false
     }
   };
   function bitbucketServerProjectPage(owner, name) {
@@ -27719,7 +27738,7 @@ ${events}` : prompt;
     return delivery === "direct-pr" || delivery === "queue-pr";
   }
   const repoHostSchema = object({
-    kind: _enum(["github", "gitlab", "bitbucket", "git"]),
+    kind: _enum(["github", "gitlab", "bitbucket", "forgejo", "git"]),
     name: string().nullable()
   }).nullable();
   function hostTakesBatches(host) {

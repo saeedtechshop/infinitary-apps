@@ -1,4 +1,4 @@
-import type { ChangeRequestKind } from "./forgeKinds";
+import type { SignInKind } from "./forgeKinds";
 import { pickedChoice, type ReaderOfferChoice, type ReaderOfferRow } from "./readerOffers";
 
 /**
@@ -18,7 +18,7 @@ export type WriteAsk = ForgeWriteAsk | IntegrationAsk | WebReadAsk | BuildRowAsk
 export type ForgeWriteAsk = {
   id: string;
   /** The host's kind: GitHub, including Enterprise, or GitLab. */
-  kind: ChangeRequestKind;
+  kind: SignInKind;
   /** The host's address: `github.com`, a GitHub Enterprise or GitLab server's own. */
   host: string;
   /** The host in a sentence: "GitHub", "GitLab", or a server's own address. */

@@ -28,8 +28,9 @@ This is the one home of what the seam is in the code.
 A `Forge` is per repository.
 `createForgeResolver` in `src/core/forge/index.ts` picks it from the repository's `host`, which the registry stamps from its `origin` through `forgeOf` (`src/shared/forge.ts`) at insert and migration 40 backfilled for older rows (logged in `forge_backfill`).
 The composition root binds an implementation per kind (`ForgeBindings`); a kind with none is a plain host.
-GitHub, GitLab and Bitbucket are bound; they are the kinds with change requests (`hasChangeRequests`, `src/shared/forge.ts`), which the merge path, the kept merge approval and the settle words read instead of naming GitHub.
+GitHub, GitLab, Bitbucket and Forgejo are bound; they are the kinds with change requests (`hasChangeRequests`, `src/shared/forge.ts`), which the merge path, the kept merge approval and the settle words read instead of naming GitHub.
 Bitbucket is Bitbucket Cloud at bitbucket.org ("Bitbucket sign-in and projects" and "Bitbucket pull requests" below), and Bitbucket Data Center 8.19 or newer at any other address ("Bitbucket Data Center" below).
+Forgejo answers the same calls on a server the person declared, through the `forgejo-axi` program ("Forgejo" below).
 
 ## Commit identity on a connection
 
@@ -195,6 +196,7 @@ The provider tests, `projectContributions.test.ts`, and the `fork-contribution.s
   The home's forge wiring (`src/core/forge/homeForges.ts`) binds every GitHub project to it; no other program's GitHub sign-in is ever read, and the app no longer runs any GitHub tool of the Mac's.
 - `gitlab`: `providers/gitlab/gitlabForge.ts`, GitLab's REST API (`/api/v4`) with the app’s own sign-in, on gitlab.com and on each self-hosted server ("GitLab merge requests" below).
 - `bitbucket`: `providers/bitbucket/bitbucketForge.ts`, Bitbucket Cloud's REST API (`/2.0`) with the app's own API token sign-in, at bitbucket.org ("Bitbucket pull requests" below); at any other address, `providers/bitbucket/dataCenterForge.ts`, a Bitbucket Data Center server's REST API (`/rest/api/latest`) with the person's HTTP access token ("Bitbucket Data Center" below).
+- `forgejo`: `providers/forgejo/forgejoForge.ts`, a declared Forgejo server through the person's own `forgejo-axi`, with no sign-in of the app's ("Forgejo" below).
 - `git`: `providers/plainGit.ts`, git against the repository's own `origin` with prompts off.
 - `none`: `providers/noHost.ts`.
   There is nowhere to send a change.
@@ -202,11 +204,11 @@ The provider tests, `projectContributions.test.ts`, and the `fork-contribution.s
 ### What each kind of host owns
 
 Code outside a provider's own folder never compares a kind to GitLab.
-It reads a fact from the shared table in `src/shared/forgeKinds.ts`, which holds one row for each kind whose changes are numbered requests: GitHub, GitLab and Bitbucket.
+It reads a fact from the shared table in `src/shared/forgeKinds.ts`, which holds one row for each kind whose changes are numbered requests: GitHub, GitLab, Bitbucket and Forgejo.
 A row names the kind's public host, its word for a change and its handle, the `#N` or `!N` before a number, its change and compare pages and how the compare page names its two branches (`compareRange`), whether owner and name ignore case, a draft's title marker, whether a description runs quick actions, whether a refused fetch waits only on a known host, its key page and sample address, its server integration and whether it takes batches.
 A fact only one part of the core uses, such as a REST path the gateway or the write guard reads, sits in that file as a record keyed by kind, so a missing kind fails the typecheck there.
 A new kind of host is a new row and a new entry in each of those records, never another comparison to GitLab in shared code.
-Every kind the app signs in to is one of those rows (`SIGN_IN_HOSTS`), which also names the account its key page belongs to and the scopes its key form names where that page cannot tick them (Bitbucket's).
+Every kind the app signs in to is one of those rows (`SIGN_IN_HOSTS`: all but Forgejo), which also names the account its key page belongs to and the scopes its key form names where that page cannot tick them (Bitbucket's).
 Some shared code still tests whether a kind is GitHub for a GitHub-only behavior, such as a story's attachment forms, merging past branch rules, the gateway's sent comments and workflow dispatches, and a placed copy's sign-in words; a new kind reads those as not GitHub until that fact moves into the table or a record.
 
 ## The app's own sign-in (PR 1.2)
@@ -660,6 +662,61 @@ A GitLab project's direct-pr task delivers the way a GitHub one does: the crewma
 - **Its words** name the host: "Merged !4 on GitLab.", "gitlab.example.com holds it for a required review or another rule on the main branch", "the app's GitLab sign-in is needed" - `forgePlace` and the forge's label, never GitHub by default.
 
 Evidence: `tests/gitlabStub.test.ts` drives the real forge against the e2e stand-in on both host kinds (open, find, close, every check rule above, the stale-head, conflict and closed refusals, the squash and its message), `providers/gitlab/gitlabForge.test.ts` holds every readiness status, the merge read back, the 401 rule and a merge's commit and start over every answer of five named commits, six diff versions and both ways, `tests/gitlabFastForwardApproval.git.test.ts` merges throwaway projects by fast-forward the way GitLab does and reads their project files, `changeMerge.test.ts` ("a merge request on GitLab") and `settleOwners.keptMergeRepairs.test.ts` (a kept GitLab merge approval waiting on GitLab's rules, then merging) hold the delivery path, and `tests/e2e/gitlab-delivery.spec.ts` runs the journey on gitlab.com and a self-hosted server: a crewmate's merge request, its pipeline as the card's checks and the captain's squash merge at the pushed version, and a moved head, a conflict, a failed pipeline, a running job, a manual job nobody started and a failed merged-results pipeline each merging nothing.
+
+## Forgejo
+
+A project whose `origin` is on a Forgejo server the person declared delivers through numbered pull requests, like one on GitHub: the same `open_change`, checks, cards and merge click.
+The app signs in to no Forgejo server.
+Every call it makes there is one run of `forgejo-axi`, a program the person installed, which takes the token from the environment or from a vault that starts it.
+
+- **Declaring a server.**
+  The person writes the file `forgejo-instances` in the app's data folder (`appPathsFor`, `forgejoInstancesFile`): one server on each line, exactly as its web address starts, such as `https://git.example.com` or `https://git.example.com:8443`.
+  Empty lines and lines that start with `#` count for nothing.
+  The app reads the file once at each start and never writes it, so a change to it needs a restart.
+  It names servers and holds no token.
+- **An instance is its exact scheme, host and port** (`forgejoInstanceAt`, `src/shared/forgejoInstances.ts`).
+  The same host on another port is another server, and one host and port is declared over one scheme only.
+  Plain `http` is accepted only for this computer itself, as `forgejo-axi` accepts it.
+  A host no line declares stays a plain Git host, and nothing guesses a Forgejo server from its name.
+  Only a web address is matched: a project with an ssh `origin` stays on a plain Git host.
+- **A mistake in the file stops Forgejo work, and never loosens it** (`src/core/forge/forgejoInstances.ts`).
+  The whole file is checked before any line counts, and a link, a folder or a file that cannot be read counts as a mistake.
+  Each project the file may have meant is then refused with the file, the line and the reason.
+  It never falls back to a plain Git host, whose merge reads no checks.
+- **What the project's row keeps** is the plain Git host with the host's name, which every version of the app reads (`savedForge`, `src/shared/projectForge.ts`; `docs/saved-data-compatibility.md`, "Forgejo projects").
+  The kind is read from the address and the declaration each time (`projectForge`), so a project whose line is removed is a plain Git project again after a restart.
+  A view or a computer from before the `forgejo-projects` contract change is told the plain host too.
+- **The program** (`providers/forgejo/axi.ts`) is `forgejo-axi` on the search path the app captured, looked up as GitHub CLI is.
+  `INFINITARY_FORGEJO_AXI` stands in for it in dev and e2e only: a program's path, or `none`.
+  Each run names the server (`--base-url`) and the one variable its token is in (`--token-env`): `FORGEJO_TOKEN_` and the host with any port in upper case, where every other character is its code, so `git.example.com:8443` is `FORGEJO_TOKEN_GIT_2E_EXAMPLE_2E_COM_3A_8443`.
+  Naming the variable closes the program's other sources: its hosts file is not read, and the general `FORGEJO_TOKEN`, `FORGEJO_BASE_URL` and `FORGEJO_REPOSITORY` are removed from the run's environment.
+  The app passes its environment on and never reads that variable, so a vault that starts the program can supply it alone, and the token is in no argument, file, log or card.
+- **What a failed run means.**
+  The exit is read before the output, so an answer printed by a run that then failed counts for nothing.
+  A locked vault, a missing program, a run past 60 seconds, a network failure and an answer that cannot be read all leave the truth unknown (`transient`): the last reading stays, and nothing reads as green or as a project with no checks.
+  The words name the program and the server; what a run printed outside `forgejo-axi`'s own error record is never repeated, because the vault may have printed it.
+  A refused token is a refusal (`permission`) and never "Not signed in", since the app has no sign-in to ask for.
+- **Which answer counts.**
+  One that names the asked number, this repository and the instance's own page for that pull request.
+  A fork's branch of the same name is not the project's change.
+- **Its ordinary change** is a pull request `#N` from the project's own branch (`forgejoForge.ts`).
+  A draft carries `WIP: ` in front of its title.
+  The description is sent on the program's standard input, and is replaced only while the pull request still holds the version and words the app read.
+  Its story is in GitHub's form of Markdown, and every picture stays on the merge card (`media: "card-only"`).
+- **Its checks** are the commit statuses on the head, the newest for each context, read to the end of the list: `success` is success, `pending` is pending, and anything else is a failure.
+  Each check the main branch's rules require that has not reported yet is pending beside them (`forgejo-axi pr checks`).
+  An account that may not read those rules reads the statuses alone, and the server's own refusal of a merge is then told in its words.
+- **Its merge** (`putIn`) reads the pull request and its checks again right before the request.
+  It sends nothing for a moved head, a draft, a conflict, a list of checks that stops early, or any check that failed, is pending or is missing.
+  The captain's words that pass the app's own hold on checks do not pass this one: a red change merges on Forgejo's own page or not at all.
+  The request names the checked version (`head_commit_id`), so the server refuses a push that lands in between, and it never asks to force a merge.
+  The answer to the request decides nothing: the change is in only once a read after it says merged at that version, and a merge the app cannot read back is unknown and not sent again blindly.
+- **A project with no checks** merges with none only after the person turns off Require pull request checks for it in Settings → Projects.
+  A crewmate's declaration that the project runs none is not recorded there (`PROJECT_ABSENCE_WORDS.personDeclares`).
+- **Git itself** is the person's own: fetches and pushes use their credential helper for that server, as on any plain Git host.
+- **Not there:** a row in Settings or Integrations, the gateway (`github_read`, `github_write`), run logs and artifacts (`Forge.noRunsWords` names `forgejo-axi run`), comment wakes, reviews, contributions through a fork, batches, and the open pull requests panel.
+
+Evidence: `src/core/forge/forgejoInstances.test.ts` holds the declaration, the exact match and the saved row; `providers/forgejo/forgejoForge.test.ts` runs the forge against a stand-in server and a stand-in `forgejo-axi` (`tests/helpers/forgejoStandIn.ts`), each a real program run: every refusal before a merge, the read after it, each way a run fails, and the token in no argument, environment or message; `forgejoDelivery.test.ts` takes a crewmate's story through `open_change`, the checks and the merge with the home's own wiring; `src/core/core.forgejo.test.ts` boots the whole app, clicks merge cards and searches every file, event and printed line for the token; and `src/core/connection/forgejoProjects.test.ts` holds what an older view is told.
 
 ## A computer's own sign-in
 
@@ -1155,7 +1212,7 @@ The sign-in, consent and unknown-outcome boundaries are unchanged.
 A project whose pull requests run no checks is a recorded fact on the project, not something each change declares again (INF-2114).
 The record is the project's `noChecks` (`RepoView`, the `no_checks_json` column), and `RepoRegistry` is its only writer.
 Settings → Projects shows it as Require pull request checks, on for every project; off is the record.
-The switch is offered only where checks can run: a project that ships through pull requests on GitHub, GitLab or Bitbucket (`readsPullRequestChecks` in `src/shared/repos.ts`).
+The switch is offered only where checks can run: a project that ships through pull requests on GitHub, GitLab, Bitbucket or Forgejo (`readsPullRequestChecks` in `src/shared/repos.ts`).
 A plain Git host, a project kept on this Mac or one that merges locally reads no pull request checks already, so it needs no record.
 `RepoRegistry.checkConfigure` refuses to turn the switch off for such a project, as the patch leaves it, whoever asks (`NO_CHECKS_REFUSAL`); turning it on is always accepted.
 
@@ -1167,7 +1224,8 @@ Once the file leaves the key out, the saved record beneath applies again as it w
 Where the file does not set it, three ways start the record, and the same three end it by hand:
 
 - The crewmate's own absence declaration with `project: true` (`check_change`'s `absentChecks`, for its own change only, never beside `pull`).
-  It is kept only once that version's own declaration is stored and no check ran at that version, and it names the task, the version and the evidence (`CheckChangeTool.declareProjectAbsence`).
+  On Forgejo it is not kept ("Forgejo" above).
+  Elsewhere it is kept only once that version's own declaration is stored and no check ran at that version, and it names the task, the version and the evidence (`CheckChangeTool.declareProjectAbsence`).
   A record already there is kept as it was.
 - The captain's switch in Settings → Projects (`inf:repos:configure` with `requireChecks`).
 - The first mate's `app_change project-settings` with `requireChecks`, on the captain's words, as any project setting; without them, the app's exact-change card shows the switch's state now and after the click.
@@ -1371,7 +1429,7 @@ Every publication of the story comment, the first and each republication (a new 
 The crewmate pushes a branch to where that project lives and names it with `branch`; the branch needs a name other than the task's own branch, which names the task's own change.
 The home reads that branch from the project's host into the project's folder under a private ref (`refs/infinitary/opened/<task>`), beside its default branch, and checks the branch's own commit names there, so a placed task's crewmate needs nothing brought home.
 The change opens through that project's host with `body` as its description: it carries no saved story, since `prepare_change` prepares the task's own project's.
-The project must be on a host with pull requests (GitHub, GitLab or Bitbucket); a plain Git host is refused in words, and so is a name the app does not manage, with the names it does.
+The project must be on a host with pull requests (GitHub, GitLab, Bitbucket or Forgejo); a plain Git host is refused in words, and so is a name the app does not manage, with the names it does.
 The opened pull request becomes the task's current change through a review that names its project (`MergeReview.repoId`), so `check_change`, the check watch, `check_change pull` of that number, the kept approval, the merge card's merge and the reads by number after a merge all go to that project, and the change record keeps it under that project's id.
 When a saved request names a different repository, its number does not identify a request at the project's new address.
 It merges as its own pull request at the captain's click, whatever that project's delivery: a pull request a task names by number joins no batch ("Batches of your own").

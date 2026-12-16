@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { createReadStream, lstatSync } from "node:fs";
 import { PassThrough, pipeline, Readable } from "node:stream";
 import { type ForgeKind, forgeOf } from "@shared/forge";
-import { CHANGE_REQUEST_HOSTS, changeHostOf, changeRequestKind } from "@shared/forgeKinds";
+import { CHANGE_REQUEST_HOSTS, SIGN_IN_HOSTS, signInHost, signInKind } from "@shared/forgeKinds";
 import { softHoldWords } from "@shared/holds";
 import { INTEGRATION_KIND_NAMES, type IntegrationApprovalChoice } from "@shared/integrations";
 import type { ValidationForgeWrite } from "@shared/liveValidation";
@@ -1150,7 +1150,7 @@ export class GithubGatewayService {
   ): ForgeWriteAsk {
     return {
       id: `wa${randomUUID().replace(/-/g, "").slice(0, 12)}`,
-      kind: changeRequestKind(target.forge.kind) ?? "github",
+      kind: signInKind(target.forge.kind) ?? "github",
       host: target.forge.host ?? GITHUB_HOST,
       place: target.api.place,
       via: target.via,
@@ -1755,7 +1755,7 @@ function isOwnProject(covered: ApiCover): covered is { goes: "own-project" } {
 
 /** The integration a write through the captain's sign-in goes through, as the person names it. */
 function integrationName(forge: Forge): string {
-  const facts = changeHostOf(forge.kind);
+  const facts = signInHost(forge.kind) ?? SIGN_IN_HOSTS.github;
   return facts.publicHostIsServerRow || (forge.host && forge.host !== facts.publicHost)
     ? INTEGRATION_KIND_NAMES[facts.serverIntegration]
     : INTEGRATION_KIND_NAMES[facts.kind];

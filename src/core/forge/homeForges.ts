@@ -1,6 +1,13 @@
 import type { FmEvent } from "@shared/events";
 import { GITHUB_COM, kindOfHost } from "@shared/forge";
-import { type ChangeRequestKind, changeRequestHostAt, changeRequestKind } from "@shared/forgeKinds";
+import { forgejoInstanceOf } from "@shared/forgejoInstances";
+import {
+  type ChangeRequestKind,
+  changeRequestHostAt,
+  type SignInKind,
+  signInKind,
+  signsInTo,
+} from "@shared/forgeKinds";
 import {
   type ForgeChangeRow,
   type ForgeChangesView,
@@ -33,6 +40,8 @@ import { bitbucketApiBaseFor } from "./providers/bitbucket/client";
 import { readDataCenterOpenChanges } from "./providers/bitbucket/dataCenterChanges";
 import { bitbucketDataCenterBaseFor } from "./providers/bitbucket/dataCenterClient";
 import { DataCenterForge } from "./providers/bitbucket/dataCenterForge";
+import { forgejoProgramFor } from "./providers/forgejo/axi";
+import { ForgejoForge } from "./providers/forgejo/forgejoForge";
 import { readOpenChanges } from "./providers/github/changes";
 import { GitHubForge, githubApiBaseFor } from "./providers/github/githubForge";
 import { readGitLabOpenChanges } from "./providers/gitlab/changes";
@@ -121,7 +130,7 @@ export function startHomeForges(options: {
       repos
         .hosts()
         .flatMap(({ host }) =>
-          host?.name && host.kind !== "git" ? [{ host: host.name, kind: host.kind }] : [],
+          host?.name && signsInTo(host.kind) ? [{ host: host.name, kind: host.kind }] : [],
         ),
     // A host now known: its projects stamped plain Git hosts are its kind's.
     onSignedIn: (known) => repos.stampKnownHosts([known]),
@@ -171,14 +180,25 @@ export function startHomeForges(options: {
       onSignInRejected: () => forgeSignIns.rejected(forgeHost),
     });
   };
+  // Forgejo runs on a server the person declared; their forgejo-axi signs in, never the app.
+  const forgejoProgram = forgejoProgramFor(forgeEndpoints);
+  const forgejoForge = (location: ForgeLocation) =>
+    new ForgejoForge(location, forgejoInstanceOf(location.host ?? ""), {
+      program: forgejoProgram,
+      runsNoChecks: () =>
+        repos
+          .list()
+          .some((repo) => repo.path === location.dir && repo.noChecks && !repo.noChecks.task),
+    });
   // Which forge serves each kind of host: GitHub's and GitLab's, each on its
-  // public host and on the person's own server, and Bitbucket's, Cloud's at
-  // bitbucket.org and Data Center's on a server. A kind with none here is a
-  // plain Git host.
+  // public host and on the person's own server, Bitbucket's, Cloud's at
+  // bitbucket.org and Data Center's on a server, and Forgejo's. A kind with
+  // none here is a plain Git host.
   const kindForges: Record<ChangeRequestKind, (location: ForgeLocation) => Forge> = {
     github: githubForge,
     gitlab: gitlabForge,
     bitbucket: bitbucketForge,
+    forgejo: forgejoForge,
   };
   const forgeBindings: ForgeBindings = kindForges;
   const resolve = createForgeResolver(forgeBindings);
@@ -241,11 +261,11 @@ export function startHomeForges(options: {
   // that cannot be read this time answers nothing, never a guess.
   const changes = async (): Promise<ForgeChangesView> => {
     const hosts = forgeSignIns.view().signIns.flatMap((row) => {
-      const kind = changeRequestKind(kindOfHost(row.host, forgeSignIns.knownHosts()));
+      const kind = signInKind(kindOfHost(row.host, forgeSignIns.knownHosts()));
       return kind ? [{ host: row.host, kind }] : [];
     });
     const openChanges: Record<
-      ChangeRequestKind,
+      SignInKind,
       (forgeHost: string, token: string) => Promise<ForgeChangeRow[]>
     > = {
       github: async (forgeHost, token) => {
@@ -305,9 +325,7 @@ export function startHomeForges(options: {
     accountForge: (forgeHost = GITHUB_COM) => {
       const kind =
         changeRequestHostAt(forgeHost)?.kind ??
-        changeRequestKind(
-          forgeSignIns.knownHosts().find((entry) => entry.host === forgeHost)?.kind,
-        ) ??
+        signInKind(forgeSignIns.knownHosts().find((entry) => entry.host === forgeHost)?.kind) ??
         "github";
       return kindForges[kind]({ kind, host: forgeHost, dir: "" });
     },

@@ -244,7 +244,7 @@ export function autonomyForRecord(
  */
 export const repoHostSchema = z
   .object({
-    kind: z.enum(["github", "gitlab", "bitbucket", "git"]),
+    kind: z.enum(["github", "gitlab", "bitbucket", "forgejo", "git"]),
     name: z.string().nullable(),
   })
   .nullable();
@@ -289,7 +289,7 @@ export function readsPullRequestChecks(
 }
 
 export const NO_CHECKS_REFUSAL =
-  "Require pull request checks can be turned off only for a project whose changes go through pull requests on GitHub, GitLab or Bitbucket. This project's changes do not, so no check holds its merge.";
+  "Require pull request checks can be turned off only for a project whose changes go through pull requests on GitHub, GitLab, Bitbucket or Forgejo. This project's changes do not, so no check holds its merge.";
 
 export const BATCHES_OFF_REFUSAL =
   "Batched pull requests is off. Turn it on in Settings, under Runbooks, to choose it for a project.";

@@ -23,6 +23,8 @@ export type AppPaths = {
    * one 0700 directory per host, never the account vault's tree.
    */
   forgesDir: string;
+  /** The Forgejo servers the person declared (docs/forge.md, "Forgejo"); they write it, the app only reads it. */
+  forgejoInstancesFile: string;
   /**
    * Integrations' own settings (docs/integrations.md): one 0700 folder
    * written only by `IntegrationsService`; no sign-in is kept there.
@@ -206,6 +208,7 @@ export function appPathsFor(userData: string): AppPaths {
     modelsPath: join(userData, "auth", "models.json"),
     accountsDir: join(userData, "accounts"),
     forgesDir: join(userData, "forges"),
+    forgejoInstancesFile: join(userData, "forgejo-instances"),
     integrationsDir: join(userData, "integrations"),
     devicesDir: join(userData, "devices"),
     webSignInsDir: join(userData, "web-sign-ins"),

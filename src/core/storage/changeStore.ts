@@ -7,7 +7,8 @@ import type {
   ChangeStory,
   ChangeVersion,
 } from "@shared/change";
-import { type ForgeKind, forgeOf, sameRequestLink } from "@shared/forge";
+import { type ForgeKind, sameRequestLink } from "@shared/forge";
+import { projectForge } from "@shared/projectForge";
 import type { RepoKind } from "@shared/repos";
 import {
   type ChangeRepo,
@@ -520,7 +521,8 @@ export class ChangeStore {
       repoId,
     ) as { kind: RepoKind; forge_kind: ForgeKind | null; origin: string | null } | undefined;
     if (!row) return undefined;
-    return { kind: row.kind, forge: row.forge_kind ?? forgeOf(row.origin).kind };
+    const saved = { kind: row.forge_kind, host: null };
+    return { kind: row.kind, forge: projectForge(row.origin, saved).kind };
   }
 
   private freshId(): string {

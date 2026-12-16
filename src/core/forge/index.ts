@@ -301,8 +301,8 @@ export function forgeLocationOf(repo: ForgeRepo): ForgeLocation {
  * The forge for a repository. A project with no host (or no repository at
  * all) is kept on this Mac; a kind with a binding is its implementation
  * (GitHub, GitLab or Bitbucket, on its public host or the person's own
- * server); a plain Git host sends its work up as a
- * branch.
+ * server, or Forgejo on a server the person declared); a plain Git host
+ * sends its work up as a branch.
  */
 export function createForgeResolver(
   bindings: ForgeBindings,
