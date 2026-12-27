@@ -489,7 +489,10 @@ for (const [request, ask] of Object.entries(STOP_REQUESTS)) {
     await expect.poll(() => own.tried().filter((line) => line.box).length).toBe(1);
     // The box is on screen once macOS holds the app's loop for it.
     await new Promise((resolve) => setTimeout(resolve, 2_000));
-    expect(own.child.exitCode).toBeNull();
+    expect(
+      own.child.exitCode,
+      `Nokhatha ended before the request; it said: ${own.said()}`,
+    ).toBeNull();
 
     ask(own.child);
     await expect
