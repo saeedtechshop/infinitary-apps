@@ -25,7 +25,7 @@ It changes no installed version.
 On a Mac whose own Node is another version, `nix shell nixpkgs#nodejs_24 --command pnpm package:nokhatha` gives the command Node 24 for that one run.
 
 `scripts/package-nokhatha.mjs` takes its steps from the `package:mac` line of `package.json` and exchanges the overlay, so a step upstream adds there is in Nokhatha too; it stops when that line no longer has the pieces it exchanges.
-The version is the newest release tag behind the commit. This fork holds no tags of its own, so fetch the upstream project's tags into the working copy first (`git fetch <upstream remote> --tags`).
+The version is the newest release tag behind the commit. This fork holds no tags of its own, so fetch the upstream project's tags into the working copy first (`git fetch https://github.com/infinitary-labs/infinitary-apps.git --tags`).
 Last, it reads the made bundle back and refuses one with another identifier, name or version, with no stamp, or with a development stamp.
 
 It signs with this Mac's own certificate, `Infinitary Local Dev`, exactly as `pnpm package:mac` does, so it reaches the signing keychain and the user's keychain search list (`docs/local-code-signing.md`).
