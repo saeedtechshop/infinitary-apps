@@ -501,7 +501,7 @@ for (const [request, ask] of Object.entries(STOP_REQUESTS)) {
 
 /** Opens Settings, on General, where the Version and Reset rows are. */
 async function openSettings(page: Page) {
-  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
   await expect(settingRow(page, "reset-infinitary")).toBeVisible();
 }
 
