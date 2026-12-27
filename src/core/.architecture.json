@@ -405,6 +405,10 @@
       "about": "Where projects live"
     },
     {
+      "name": "forgejo-axi",
+      "about": "The Forgejo program the person installed, which reaches their own Forgejo server"
+    },
+    {
       "name": "other computers",
       "about": "Paired Macs, computers that run work and phones"
     },
@@ -2003,6 +2007,11 @@
       "why": "opens changes, reads checks, merges, and passes git on with the sign-in added"
     },
     {
+      "from": "forge",
+      "to": "forgejo-axi",
+      "why": "opens, checks, merges and closes pull requests on a Forgejo server the person declared"
+    },
+    {
       "from": "git",
       "to": "forge",
       "why": "sends crew and app fetches and pushes through the git endpoint"
@@ -2535,7 +2544,7 @@
     {
       "from": "antigravity",
       "to": "pi",
-      "why": "keeps the one login in the account vault"
+      "why": "keeps the one login in the account vault and reads a skill's description"
     },
     {
       "from": "antigravity",

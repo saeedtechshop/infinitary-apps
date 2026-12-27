@@ -111,6 +111,10 @@
       "about": "Where projects live"
     },
     {
+      "name": "forgejo-axi",
+      "about": "The Forgejo program the person installed, which reaches their own Forgejo server"
+    },
+    {
       "name": "git",
       "about": "Working copies on the computer"
     },
@@ -277,6 +281,11 @@
       "from": "core",
       "to": "GitHub, GitLab and Bitbucket",
       "why": "opens changes, reads checks, merges, passes git with the sign-in added and files /feedback reports"
+    },
+    {
+      "from": "core",
+      "to": "forgejo-axi",
+      "why": "opens, checks, merges and closes pull requests on a Forgejo server the person declared"
     },
     {
       "from": "core",
