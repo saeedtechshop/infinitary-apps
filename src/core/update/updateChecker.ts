@@ -5,6 +5,7 @@ import type { DeviceChip } from "@shared/devices";
 import { settingFrom } from "@shared/envSettings";
 import * as m from "@shared/i18n/messages.generated";
 import { PolicyLocked } from "@shared/managedPolicy";
+import { OWN_PACKAGE_UPDATES } from "@shared/ownPackage";
 import { ALLOW_UPDATES_LINE } from "@shared/passwordFreeUpdates";
 import { isAlphaVersion, isNewerVersion, isStableVersion, parseSemver } from "@shared/semver";
 import type {
@@ -936,7 +937,7 @@ function keptAndSettled(follow: {
 export type InstalledUpdateCheckerOptions = {
   macDriver?: MacUpdateDriver;
   app: Pick<HostAppInfo, "version" | "packaged" | "userDataDir"> &
-    Partial<Pick<HostAppInfo, "platform" | "resourcesDir">>;
+    Partial<Pick<HostAppInfo, "platform" | "resourcesDir" | "ownPackage">>;
   openExternal: (url: string) => void | Promise<void>;
   /**
    * Quits and starts the app again, from `execPath` when an AppImage was
@@ -1049,8 +1050,11 @@ export function createInstalledUpdateChecker(
       openExternal: options.openExternal,
     });
   const installation = options.macDriver?.installation;
-  const cannotUpdate =
-    installation?.kind === "unknown" ? UPDATE_PROBLEMS.unknownInstallation : null;
+  const cannotUpdate = app.ownPackage
+    ? OWN_PACKAGE_UPDATES
+    : installation?.kind === "unknown"
+      ? UPDATE_PROBLEMS.unknownInstallation
+      : null;
   if (cannotUpdate) {
     const status = async (): Promise<UpdateStatus> => {
       await policy?.ready;
@@ -1060,7 +1064,8 @@ export function createInstalledUpdateChecker(
         channel: lock?.channel ?? resolveUpdateChannel(app.userDataDir, currentVersion),
         latestVersion: null,
         updateAvailable: false,
-        releaseUrl: releaseSource.releasesUrl,
+        // Nokhatha leads nowhere near the official app's downloads.
+        releaseUrl: app.ownPackage ? null : releaseSource.releasesUrl,
         upgradeCommand: "",
         problem: cannotUpdate,
         ...(lock ? { channelLock: lock.lock } : {}),
@@ -1070,7 +1075,7 @@ export function createInstalledUpdateChecker(
       getStatus: status,
       checkNow: status,
       openReleasePage: async () => {
-        await options.openExternal(releaseSource.releasesUrl);
+        if (!app.ownPackage) await options.openExternal(releaseSource.releasesUrl);
       },
       install: async () => ({ ok: false, problem: cannotUpdate }),
       // A copy whose installation is unconfirmed does not replace itself; its own words say why.

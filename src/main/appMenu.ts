@@ -47,6 +47,8 @@ export type AppMenuActions = {
   whatsNew: () => boolean;
   /** Whether this copy can check for updates: Check for Updates… is greyed out on one that cannot. */
   checksUpdates: () => boolean;
+  /** Nokhatha, which never updates itself, has no Check for Updates… item (docs/nokhatha.md). */
+  noUpdates?: boolean;
 };
 
 const DEVELOPER_ROLES = new Set(["reload", "forcereload", "toggledevtools"]);
@@ -65,14 +67,15 @@ const SIZE_ITEM_IDS: Readonly<Record<SizeCommandId, string>> = {
 
 /** The items after About, each command's key read from `bindings`. */
 function settingsItems(bindings: Bindings, actions: AppMenuActions): MenuItemConstructorOptions[] {
+  const updates: MenuItemConstructorOptions = {
+    id: "updates-check",
+    label: m.menuCheckUpdates(),
+    accelerator: menuAccelerator("updates.check", bindings),
+    enabled: actions.checksUpdates(),
+    click: () => actions.shell("updates.check"),
+  };
   return [
-    {
-      id: "updates-check",
-      label: m.menuCheckUpdates(),
-      accelerator: menuAccelerator("updates.check", bindings),
-      enabled: actions.checksUpdates(),
-      click: () => actions.shell("updates.check"),
-    },
+    ...(actions.noUpdates ? [] : [updates]),
     { type: "separator" },
     {
       id: "settings-open",

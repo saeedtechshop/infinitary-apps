@@ -5705,6 +5705,7 @@
 "settingsGeneralResetKeptFiles" = "Os arquivos de trabalho mantidos de tarefas fechadas, %1$@, também são excluídos.";
 "settingsGeneralResetQuestion" = "Redefinir o Infinitary neste computador?";
 "settingsGeneralResetQuestionBoth" = "Redefinir o Infinitary em %1$@ e neste computador?";
+"settingsGeneralResetShared" = "Isso também apaga os projetos, as tarefas e os ajustes do app Infinitary neste Mac, porque os dois apps os compartilham.";
 "settingsGeneralResetUnreached" = "%1$@ não respondeu, então nada foi redefinido. Tente de novo quando ele estiver ao alcance.";
 "settingsGeneralResetting" = "Redefinindo…";
 "settingsGeneralShowInDock" = "Mostrar no Dock";

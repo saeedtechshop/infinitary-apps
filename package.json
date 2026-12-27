@@ -56,6 +56,7 @@
     "bench:attempt": "node scripts/bench/run-attempt.ts",
     "bench:board": "node scripts/board/run.ts",
     "package:mac": "node scripts/generate-messages.ts --compiled && node scripts/build-tailscale.ts && electron-vite build && node scripts/generate-self-source.mjs && node scripts/release-notes.ts generate --dev --out packaging/generated/release-notes.json && electron-builder --mac dir --universal --config electron-builder.dev.yml && node scripts/verify-local-codesign.mjs --packaged",
+    "package:nokhatha": "node scripts/package-nokhatha.mjs",
     "codesign:local": "node scripts/prepare-local-codesign.mjs --strict",
     "codesign:verify": "node scripts/verify-local-codesign.mjs",
     "dist:mac": "node scripts/generate-messages.ts --compiled && node scripts/build-tailscale.ts && electron-vite build && node scripts/generate-self-source.mjs && node scripts/release-notes.ts generate --dev --out packaging/generated/release-notes.json && electron-builder --mac --universal",

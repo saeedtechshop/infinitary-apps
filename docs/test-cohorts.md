@@ -524,6 +524,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/jobs/jobManager.test.ts` | bash jobs, the login shell | 5 s default |
 | `src/core/personal/workspace.test.ts` | real git, at the run's own priority | 5 s default |
 | `tests/local-codesign.test.ts` | node, a stub `security` | 5 s default |
+| `tests/nokhatha-package.integration.test.ts` | node, git, `plutil`, `openssl`, and the stand-in `security` and `codesign` of `tests/fixtures/local-codesign/`; it packages and signs nothing | 15 s |
 | `tests/mockClaudeClient.test.ts` | the e2e Claude stub and a recording client, a shell | 5 s default |
 | `src/core/personal/sequencesSkill.test.ts` | real git, at the run's own priority | 5 s default |
 | `src/core/personal/liveWorkspace.test.ts` | real git, at the run's own priority | 5 s default |

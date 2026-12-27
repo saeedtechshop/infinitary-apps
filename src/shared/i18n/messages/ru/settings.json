@@ -1110,6 +1110,7 @@
   },
   "settingsGeneralResetQuestion": "Сбросить Infinitary на этом компьютере?",
   "settingsGeneralResetQuestionBoth": "Сбросить Infinitary на компьютере {home} и на этом компьютере?",
+  "settingsGeneralResetShared": "Это также сотрёт проекты, задачи и настройки приложения Infinitary на этом Mac, потому что оба приложения используют их совместно.",
   "settingsGeneralResetUnreached": "Компьютер {home} не ответил, поэтому ничего не сброшено. Попробуйте снова, когда он будет доступен.",
   "settingsGeneralResetting": "Сброс…",
   "settingsGeneralShowInDock": "Показывать в Dock",

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "nokhatha-own-package",
+      "reason": "Nokhatha is this fork's own Mac package for one person, made on that person's Mac and never published; every change reads the package's own stamp, so nothing in the published app changes."
+    }
+  ]
+}

@@ -5937,6 +5937,7 @@ public enum PhoneMessages {
     public static func `settingsGeneralResetOpenTasks`(`count`: Int) -> String { PhoneWords.format("settingsGeneralResetOpenTasks", [`count`]) }
     public static func `settingsGeneralResetQuestion`() -> String { PhoneWords.format("settingsGeneralResetQuestion", []) }
     public static func `settingsGeneralResetQuestionBoth`(`home`: String) -> String { PhoneWords.format("settingsGeneralResetQuestionBoth", [`home`]) }
+    public static func `settingsGeneralResetShared`() -> String { PhoneWords.format("settingsGeneralResetShared", []) }
     public static func `settingsGeneralResetUnreached`(`home`: String) -> String { PhoneWords.format("settingsGeneralResetUnreached", [`home`]) }
     public static func `settingsGeneralResetting`() -> String { PhoneWords.format("settingsGeneralResetting", []) }
     public static func `settingsGeneralShowInDock`() -> String { PhoneWords.format("settingsGeneralShowInDock", []) }
@@ -14480,6 +14481,7 @@ extension PhoneWords {
         "settingsGeneralResetOpenTasks": ["count"],
         "settingsGeneralResetQuestion": [],
         "settingsGeneralResetQuestionBoth": ["home"],
+        "settingsGeneralResetShared": [],
         "settingsGeneralResetUnreached": ["home"],
         "settingsGeneralResetting": [],
         "settingsGeneralShowInDock": [],

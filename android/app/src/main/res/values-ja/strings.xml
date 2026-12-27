@@ -6389,6 +6389,7 @@
     </plurals>
     <string name="settingsGeneralResetQuestion">このコンピューターの Infinitary をリセットしますか？</string>
     <string name="settingsGeneralResetQuestionBoth">%1$s とこのコンピューターの Infinitary をリセットしますか？</string>
+    <string name="settingsGeneralResetShared">この Mac の Infinitary アプリのプロジェクト、タスク、設定も消えます。2つのアプリがこれらを共有しているためです。</string>
     <string name="settingsGeneralResetUnreached">%1$s から応答がなかったため、何もリセットしていません。接続できるようになってからもう一度試してください。</string>
     <string name="settingsGeneralResetting">リセット中…</string>
     <string name="settingsGeneralShowInDock">Dock に表示</string>

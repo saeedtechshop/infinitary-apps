@@ -171540,6 +171540,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Reset Infinitary on ${home} and this computer?`;
   }
+  function settingsGeneralResetShared() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمحو هذا أيضًا مشاريع تطبيق Infinitary ومهامه وإعداداته على هذا الـ Mac، لأن التطبيقين يتشاركانها.`;
+      case "de":
+        return `Dabei werden auch die Projekte, Aufgaben und Einstellungen der App Infinitary auf diesem Mac gelöscht, weil beide Apps sie gemeinsam nutzen.`;
+      case "es":
+        return `Esto también borra los proyectos, las tareas y la configuración de la app Infinitary en esta Mac, porque las dos apps los comparten.`;
+      case "fr":
+        return `Cela efface aussi les projets, les tâches et les réglages de l’app Infinitary sur ce Mac, car les deux apps les partagent.`;
+      case "ja":
+        return `この Mac の Infinitary アプリのプロジェクト、タスク、設定も消えます。2つのアプリがこれらを共有しているためです。`;
+      case "ko":
+        return `이 Mac의 Infinitary 앱에 있는 프로젝트, 작업, 설정도 함께 지워져요. 두 앱이 이를 함께 쓰기 때문이에요.`;
+      case "pl":
+        return `To usunie także projekty, zadania i ustawienia aplikacji Infinitary na tym Macu, ponieważ obie aplikacje korzystają z nich wspólnie.`;
+      case "pt-BR":
+        return `Isso também apaga os projetos, as tarefas e os ajustes do app Infinitary neste Mac, porque os dois apps os compartilham.`;
+      case "ru":
+        return `Это также сотрёт проекты, задачи и настройки приложения Infinitary на этом Mac, потому что оба приложения используют их совместно.`;
+      case "vi":
+        return `Thao tác này cũng xóa các dự án, tác vụ và cài đặt của ứng dụng Infinitary trên máy Mac này, vì hai ứng dụng dùng chung chúng.`;
+      case "zh-Hans":
+        return `这也会清除这台 Mac 上 Infinitary 应用的项目、任务和设置，因为两个应用共用这些内容。`;
+      case "zh-Hant":
+        return `這也會清除這台 Mac 上 Infinitary App 的專案、任務和設定，因為兩個 App 共用這些內容。`;
+      case "en-XA":
+        return `[Ţĥîš áļšö éŕášéš ţĥé þŕöĵéçţš, ţášķš áñð šéţţîñĝš öƒ ţĥé Îñƒîñîţáŕý áþþ öñ ţĥîš Ṁáç, ƀéçáûšé ţĥé ţŵö šĥáŕé ţĥéɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This also erases the projects, tasks and settings of the Infinitary app on this Mac, because the two share them.‬`;
+    }
+    return `This also erases the projects, tasks and settings of the Infinitary app on this Mac, because the two share them.`;
+  }
   function settingsGeneralResetUnreached(input2) {
     const home = input2.home;
     switch (currentLanguage()) {
@@ -268426,6 +268459,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsGeneralResetOpenTasks,
     settingsGeneralResetQuestion,
     settingsGeneralResetQuestionBoth,
+    settingsGeneralResetShared,
     settingsGeneralResetUnreached,
     settingsGeneralResetting,
     settingsGeneralShowInDock,
@@ -275570,6 +275604,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsGeneralResetOpenTasks": ["count"],
     "settingsGeneralResetQuestion": [],
     "settingsGeneralResetQuestionBoth": ["home"],
+    "settingsGeneralResetShared": [],
     "settingsGeneralResetUnreached": ["home"],
     "settingsGeneralResetting": [],
     "settingsGeneralShowInDock": [],
@@ -278872,6 +278907,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     fileId: string().min(1).max(128)
   });
   _enum(["opened", "revealed", "missing", "failed"]);
+  const OWN_NAME = "Nokhatha";
+  const OWN_PACKAGE_ATTRIBUTE = "data-own-package";
+  function ownPackagePage() {
+    const { document: document2 } = globalThis;
+    return document2?.documentElement?.hasAttribute(OWN_PACKAGE_ATTRIBUTE) === true;
+  }
+  function inOwnName(words2, own2 = ownPackagePage()) {
+    return own2 ? words2.replaceAll("Infinitary", OWN_NAME) : words2;
+  }
   const saidTimeSchema = strictObject({ time: number() });
   const leafFillSchema = union([string(), number(), saidTimeSchema]);
   const saidPartSchema = strictObject({
@@ -278925,7 +278969,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       input2[blank] = filled;
     }
     const word = MESSAGES[fact.m];
-    return word(input2);
+    return fact.m.startsWith("feedResetRemoval") ? inOwnName(word(input2)) : word(input2);
   }
   function wordedLine(line2) {
     if (!line2.said) return line2.text;

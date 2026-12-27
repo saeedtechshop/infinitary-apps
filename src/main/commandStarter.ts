@@ -87,7 +87,7 @@ export type CommandStarter = {
  * own home, so that run would open another data folder than this window's,
  * and the window would wait on a command that never opens its own.
  */
-function homePinned(env: NodeJS.ProcessEnv): boolean {
+export function homePinned(env: NodeJS.ProcessEnv): boolean {
   if (env.CFFIXED_USER_HOME) return true;
   if (!env.HOME) return false;
   try {

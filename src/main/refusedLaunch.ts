@@ -4,6 +4,8 @@ import { STOPPED_RUN_WAIT_MS } from "@core/helper/lock";
 import { settingFrom } from "@shared/envSettings";
 import { app } from "electron";
 import { hostPlatform } from "../core/platform";
+import { saidByApp } from "./ownPackage";
+import { ignoresOtherApp } from "./ownPackageStart";
 import { OPEN_ONCE_CLOSED } from "./personWord";
 import {
   answerLaunch,
@@ -194,7 +196,7 @@ export function watchRefusedLaunch(deps: {
       // One app writes a data folder: pnpm dev says in its terminal why it ended.
       if (sourceOnOwnData && kind === "window")
         console.warn(
-          `[data folder] Infinitary is already open on ${dataDir}; quit it to run this copy on your saved data.`,
+          `[data folder] ${saidByApp("Infinitary")} is already open on ${dataDir}; quit it to run this copy on your saved data.`,
         );
       break;
     }
@@ -217,8 +219,8 @@ export function followSecondLaunches(deps: {
   reopen: () => void;
 }): void {
   const { windowless, isDev, hideWindow, asked, answers, keepsWorkingClosed } = deps;
-  app.on("second-instance", (_event, _argv, _cwd, additionalData) => {
-    if (windowless) return;
+  app.on("second-instance", (_event, argv, _cwd, additionalData) => {
+    if (windowless || ignoresOtherApp(argv)) return;
     const asker = windowAnswerAsker(additionalData);
     // A development window may stand in for one from before windows answered a launch: it brings
     // itself forward and answers nothing (tests/e2e/window-starts-run.spec.ts).

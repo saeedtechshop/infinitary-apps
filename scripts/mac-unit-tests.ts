@@ -69,6 +69,7 @@ export const MAC_UNIT_FILES = [
   "tests/starve-check.test.ts",
   // Signing stand-ins, bundle tools and real Homebrew (where installed).
   "tests/local-codesign.test.ts",
+  "tests/nokhatha-package.integration.test.ts",
   "tests/release-contract.test.ts",
   "tests/cask-consumers.test.ts",
   // ditto: the installed check's byte-tampered copy, made beside the kept signed copies.

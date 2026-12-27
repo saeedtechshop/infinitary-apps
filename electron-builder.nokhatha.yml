@@ -1,0 +1,40 @@
+# Nokhatha: this fork's own Mac package, for one person's daily use in place
+# of the official app and on the same data folder (docs/nokhatha.md). It is an
+# overlay of its own, so electron-builder.yml and electron-builder.dev.yml
+# stay as upstream ships them. `pnpm package:nokhatha` builds it.
+extends: ./electron-builder.yml
+# Its own identifier (src/shared/ownPackage.ts, OWN_PACKAGE), so macOS never
+# takes one app for the other: each has its own Dock icon, login item,
+# permissions and Keychain grants.
+appId: local.nokhatha
+productName: Nokhatha
+directories:
+  # A folder of its own: `pnpm package:mac` proves every app under dist/ is
+  # the dev one.
+  output: dist/nokhatha
+# No infinitaryBuildFlavor stamp: without it the package is the release flavor
+# and opens <appData>/infinitary, the official app's folder. This stamp is what
+# tells it from the release (src/main/ownPackage.ts).
+extraMetadata:
+  infinitaryOwnPackage: true
+mac:
+  # packaging/nokhatha/icon.svg, rendered by scripts/render-nokhatha-icon.mjs.
+  icon: packaging/nokhatha/icon.icns
+  # Signed with this Mac's own local certificate, as electron-builder.dev.yml
+  # explains, under Nokhatha's identifier.
+  identity: "-"
+  sign: ./scripts/sign-nokhatha-mac.mjs
+  # Hardened Runtime on, so it holds across rebuilds and updates. The local
+  # certificate has no Apple team, so macOS refuses the Electron Framework
+  # (a different Team ID) unless library validation is off: the entitlements
+  # file adds com.apple.security.cs.disable-library-validation to the
+  # release's two.
+  hardenedRuntime: true
+  entitlements: packaging/nokhatha/entitlements.plist
+  entitlementsInherit: packaging/nokhatha/entitlements.plist
+  # The release's sentences, in this app's name.
+  extendInfo:
+    CFBundleDisplayName: Nokhatha
+    NSMicrophoneUsageDescription: Nokhatha hears you only while you dictate or are on a call with your first mate. Dictation turns what you say into text on this computer, and a call sends it to the live voice model you picked. Nokhatha never keeps the sound.
+    NSLocalNetworkUsageDescription: Nokhatha lists the computers on your network that have Remote Login on, so you can add one, reaches the computers you added, and lets your phone find this Mac.
+    NSAppDataUsageDescription: A crewmate's search reached files that another app keeps. Nokhatha's work rarely needs them, so Don't Allow is usually fine.

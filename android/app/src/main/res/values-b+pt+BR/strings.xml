@@ -6843,6 +6843,7 @@
     </plurals>
     <string name="settingsGeneralResetQuestion">Redefinir o Infinitary neste computador?</string>
     <string name="settingsGeneralResetQuestionBoth">Redefinir o Infinitary em %1$s e neste computador?</string>
+    <string name="settingsGeneralResetShared">Isso também apaga os projetos, as tarefas e os ajustes do app Infinitary neste Mac, porque os dois apps os compartilham.</string>
     <string name="settingsGeneralResetUnreached">%1$s não respondeu, então nada foi redefinido. Tente de novo quando ele estiver ao alcance.</string>
     <string name="settingsGeneralResetting">Redefinindo…</string>
     <string name="settingsGeneralShowInDock">Mostrar no Dock</string>

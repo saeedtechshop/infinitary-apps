@@ -6389,6 +6389,7 @@
     </plurals>
     <string name="settingsGeneralResetQuestion">要重置这台电脑上的 Infinitary 吗？</string>
     <string name="settingsGeneralResetQuestionBoth">要重置 %1$s 和这台电脑上的 Infinitary 吗？</string>
+    <string name="settingsGeneralResetShared">这也会清除这台 Mac 上 Infinitary 应用的项目、任务和设置，因为两个应用共用这些内容。</string>
     <string name="settingsGeneralResetUnreached">%1$s 没有回应，所以没有重置任何内容。等它能连上后再试一次。</string>
     <string name="settingsGeneralResetting">正在重置…</string>
     <string name="settingsGeneralShowInDock">在程序坞中显示</string>

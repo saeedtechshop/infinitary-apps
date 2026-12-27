@@ -5705,6 +5705,7 @@
 "settingsGeneralResetKeptFiles" = "Behaltene Arbeitsdateien abgeschlossener Aufgaben, %1$@, werden ebenfalls gelöscht.";
 "settingsGeneralResetQuestion" = "Infinitary auf diesem Computer zurücksetzen?";
 "settingsGeneralResetQuestionBoth" = "Infinitary auf %1$@ und diesem Computer zurücksetzen?";
+"settingsGeneralResetShared" = "Dabei werden auch die Projekte, Aufgaben und Einstellungen der App Infinitary auf diesem Mac gelöscht, weil beide Apps sie gemeinsam nutzen.";
 "settingsGeneralResetUnreached" = "%1$@ hat nicht geantwortet, also wurde nichts zurückgesetzt. Versuche es erneut, sobald er erreichbar ist.";
 "settingsGeneralResetting" = "Wird zurückgesetzt …";
 "settingsGeneralShowInDock" = "Im Dock anzeigen";

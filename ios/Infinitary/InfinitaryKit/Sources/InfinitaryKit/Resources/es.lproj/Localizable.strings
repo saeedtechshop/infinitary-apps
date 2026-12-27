@@ -5705,6 +5705,7 @@
 "settingsGeneralResetKeptFiles" = "También se eliminan los archivos de trabajo conservados de tareas cerradas, %1$@.";
 "settingsGeneralResetQuestion" = "¿Restablecer Infinitary en esta computadora?";
 "settingsGeneralResetQuestionBoth" = "¿Restablecer Infinitary en %1$@ y en esta computadora?";
+"settingsGeneralResetShared" = "Esto también borra los proyectos, las tareas y la configuración de la app Infinitary en esta Mac, porque las dos apps los comparten.";
 "settingsGeneralResetUnreached" = "%1$@ no respondió, así que no se restableció nada. Vuelve a intentarlo cuando esté a tu alcance.";
 "settingsGeneralResetting" = "Restableciendo…";
 "settingsGeneralShowInDock" = "Mostrar en el Dock";

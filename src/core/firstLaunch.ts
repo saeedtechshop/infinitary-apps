@@ -158,9 +158,11 @@ export function startFirstLaunch(options: {
   // the next launch retries. A first installation shows no note: its quiet
   // record waits on the first turn (or an existing welcome card), so setup,
   // turn, and card changes look again.
-  const notesDir = host.app.packaged
-    ? host.app.resourcesDir
-    : (options.standIns.releaseNotesDir ?? null);
+  // Nokhatha is packaged and names no release: the installed app's baseline stays as it is.
+  const notesDir =
+    host.app.packaged && !host.app.ownPackage
+      ? host.app.resourcesDir
+      : (options.standIns.releaseNotesDir ?? null);
   const releaseNotes = notesDir
     ? new ReleaseNotesService(
         {

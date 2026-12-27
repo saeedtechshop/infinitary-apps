@@ -16,6 +16,7 @@ import { app } from "electron";
 import { LET_GO_JOB_ARG, START_HERE_ARG } from "../besideRun";
 import type { CommandStarter } from "../commandStarter";
 import { startAtLoginFor } from "../host/electronHost";
+import { saidByApp } from "../ownPackage";
 import { windowProfileDir } from "../runCommand";
 import type { Shell } from "../shell";
 import { answerBootCommand } from "../startAtBootContext";
@@ -219,7 +220,7 @@ export async function confirmPerson(
     : platform === "darwin"
       ? m.resetConfirmReasonMac()
       : m.resetConfirmReason();
-  return authentication.confirm(reason).catch(() => false);
+  return authentication.confirm(saidByApp(reason)).catch(() => false);
 }
 
 /**

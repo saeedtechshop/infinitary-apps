@@ -56,6 +56,7 @@ import {
   languageOverride,
   startLanguage,
 } from "@shared/i18n/start";
+import { OWN_PACKAGE, OWN_PACKAGE_ARGUMENT, OWN_PACKAGE_COPY_DIR } from "@shared/ownPackage";
 import { macVersionArgument, majorVersion, platformArgument } from "@shared/platform";
 import { FRAME_FOCUS_BLINK_FEATURE } from "@shared/plugins/containment";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
@@ -110,6 +111,8 @@ import { WorkLocalYes } from "./localYesWork";
 import { openMainWindow } from "./mainWindow";
 import { removeOldCompileCache } from "./oldCompileCache";
 import { startOwnDisplay, xvfbFailedWords } from "./ownDisplay";
+import { ownPackage, saidByApp } from "./ownPackage";
+import { heldByOfficial, OWN_PACKAGE_COPY_REFUSAL } from "./ownPackageStart";
 import { choosePresenceReading, presenceWatch } from "./presence";
 import { followSecondLaunches, watchRefusedLaunch } from "./refusedLaunch";
 import { resetsFor } from "./reset/wiring";
@@ -240,6 +243,7 @@ function pageArguments(): string[] {
     languageArgument(defaultLanguage(systemLanguage)),
     ...(computerLocale ? [localeArgument(computerLocale)] : []),
     computerLanguagesArgument(computerLanguages),
+    ...(ownPackage() ? [OWN_PACKAGE_ARGUMENT] : []),
   ];
 }
 
@@ -364,7 +368,8 @@ export async function startApp(
   const isolatedUserDataDir = userDataChoice.kind === "isolated" ? userDataChoice.dir : undefined;
   choosePresenceReading(Boolean(isolatedUserDataDir));
   // pnpm dev on the person's own data folder: a run from source with nothing isolating it.
-  const sourceOnOwnData = !app.isPackaged && userDataChoice.kind === "flavor";
+  // Nokhatha (./ownPackage.ts) is one too, packaged: it names no published release.
+  const sourceOnOwnData = ownPackage() || (!app.isPackaged && userDataChoice.kind === "flavor");
   // An isolated run is started from outside, which starts it again; only a person's app starts
   // itself again. A development one notes the words it would start with in the file
   // `INFINITARY_RELAUNCH_NOTE` names, so a journey starts what it asked for
@@ -475,7 +480,8 @@ export async function startApp(
       : undefined;
   // Start it here: the person chose this window's own first mate over waiting
   // for the command that ended, which no later launch waits for again.
-  const startsHere = !windowless && process.argv.includes(START_HERE_ARG);
+  // Nokhatha always does, and opens beside no command (./ownPackage.ts).
+  const startsHere = !windowless && (ownPackage() || process.argv.includes(START_HERE_ARG));
   if (startsHere) noteStartedHere(dataDir, readRunStatus(dataDir));
   // This user's work: a computer that joins here runs its home's work
   // there, and a computer a command or its address added controls its
@@ -527,7 +533,7 @@ export async function startApp(
     !keepsStarterBesideGrant(holding, grantFollowed(work.place.dataDir, joinedHere))
       ? null
       : commandStarter(starterOptions);
-  let besideRun = !windowless && holding.running && holding.known;
+  let besideRun = !windowless && !ownPackage() && holding.running && holding.known;
   // When this window started the command it opens beside, until that one welcomes it.
   let startedAt: number | undefined;
   // A window already running its first mate here holds the folder's lock:
@@ -587,6 +593,11 @@ export async function startApp(
   // A second run says so and exits.
   if (!app.requestSingleInstanceLock(lockAsk)) {
     if (windowless) endRun(1, RUN_WORDS.alreadyOpen);
+    // The official app took the folder since Nokhatha looked: it starts again to say so.
+    else if (ownPackage() && (await heldByOfficial(dataDir))) {
+      relaunchWith([]);
+      app.quit();
+    }
     // A run took the folder after this window read it, as the agent's job starting its run again
     // after Start it here's force stop: a run ignores a second launch, so this window starts again
     // and opens beside it, never quitting with no window and never starting or stopping that run.
@@ -618,7 +629,7 @@ export async function startApp(
       // One app writes a data folder: pnpm dev says in its terminal why it ended.
       if (sourceOnOwnData)
         console.warn(
-          `[data folder] Infinitary is already open on ${dataDir}; quit it to run this copy on your saved data.`,
+          `[data folder] ${saidByApp("Infinitary")} is already open on ${dataDir}; quit it to run this copy on your saved data.`,
         );
       app.quit();
     }
@@ -749,7 +760,9 @@ export async function startApp(
       if (hostPlatform() === "darwin")
         nameAppMenu({
           electron: app.name,
-          app: APP_IDENTITIES[OWN_IDENTITY].app[isRelease ? "release" : "dev"],
+          app: ownPackage()
+            ? OWN_PACKAGE.name
+            : APP_IDENTITIES[OWN_IDENTITY].app[isRelease ? "release" : "dev"],
         });
       // An installed Linux app with no git, or with its sandbox off (an
       // AppImage promises neither), asks before it opens (./linuxStartup.ts).
@@ -1347,16 +1360,21 @@ export async function startApp(
         try {
           // Loaded here alone: it opens the record, which a window beside a run never does.
           const { keepRecordBeforeSourceRun } = await import("@core/storage/sourceRunCopy");
-          const kept = keepRecordBeforeSourceRun(dataDir);
+          const kept = keepRecordBeforeSourceRun(
+            dataDir,
+            undefined,
+            ownPackage() ? OWN_PACKAGE_COPY_DIR : undefined,
+          );
           if (kept)
             console.warn(
-              `[data folder] Kept a copy of your saved record from before this source run in ${kept}. To go back, quit Infinitary and copy its files back into ${dataDir}.`,
+              `[data folder] Kept a copy of your saved record from before this source run in ${kept}. To go back, quit ${saidByApp("Infinitary")} and copy its files back into ${dataDir}.`,
             );
         } catch (error) {
           console.warn(
             `[data folder] Could not keep a copy of your saved record: ${(error as Error).message}`,
           );
-          app.quit();
+          if (ownPackage()) await showDataRefusal(hideWindow, OWN_PACKAGE_COPY_REFUSAL);
+          else app.quit();
           return;
         }
       }

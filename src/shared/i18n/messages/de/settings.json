@@ -1070,6 +1070,7 @@
   },
   "settingsGeneralResetQuestion": "Infinitary auf diesem Computer zurücksetzen?",
   "settingsGeneralResetQuestionBoth": "Infinitary auf {home} und diesem Computer zurücksetzen?",
+  "settingsGeneralResetShared": "Dabei werden auch die Projekte, Aufgaben und Einstellungen der App Infinitary auf diesem Mac gelöscht, weil beide Apps sie gemeinsam nutzen.",
   "settingsGeneralResetUnreached": "{home} hat nicht geantwortet, also wurde nichts zurückgesetzt. Versuche es erneut, sobald er erreichbar ist.",
   "settingsGeneralResetting": "Wird zurückgesetzt …",
   "settingsGeneralShowInDock": "Im Dock anzeigen",

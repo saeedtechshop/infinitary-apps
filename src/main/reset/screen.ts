@@ -2,6 +2,7 @@ import * as m from "@shared/i18n/messages.generated";
 import type { ResetAnswer } from "@shared/reset";
 import type { BrowserWindow } from "electron";
 import { HAND_OVER_CSS } from "../handOverPage";
+import { ownPackage, saidByApp } from "../ownPackage";
 import { standaloneDocument } from "../savedDataRefusal";
 
 /**
@@ -60,25 +61,27 @@ export type ScreenView =
 
 export function screenBody(view: ScreenView): string {
   if (view.kind === "question")
-    return `<main aria-label="${escapeHtml(m.settingsGeneralReset())}" data-reset-question="">
-    <h1>${escapeHtml(m.settingsGeneralResetQuestion())}</h1>
-    <p>${escapeHtml(m.settingsGeneralResetDeletes())}</p>
+    return `<main aria-label="${escapeHtml(saidByApp(m.settingsGeneralReset()))}" data-reset-question="">
+    <h1>${escapeHtml(saidByApp(m.settingsGeneralResetQuestion()))}</h1>
+    <p>${escapeHtml(saidByApp(m.settingsGeneralResetDeletes()))}</p>${
+      ownPackage() ? `<p>${escapeHtml(m.settingsGeneralResetShared())}</p>` : ""
+    }
     <p>${escapeHtml(m.resetScreenKeeps())}</p>
     ${buttons(
       [
         { action: "keep", label: m.settingsGeneralResetKeep(), kind: "secondary" },
-        { action: "reset", label: m.settingsGeneralReset(), kind: "danger" },
+        { action: "reset", label: saidByApp(m.settingsGeneralReset()), kind: "danger" },
       ],
       "keep",
     )}</main>`;
   if (view.kind === "resetting")
-    return `<main aria-label="${escapeHtml(m.settingsGeneralReset())}" aria-busy="true">
+    return `<main aria-label="${escapeHtml(saidByApp(m.settingsGeneralReset()))}" aria-busy="true">
     <h1>${escapeHtml(m.settingsGeneralResetting())}</h1></main>`;
   const rows: Row[] = [
     ...(view.again
       ? [{ action: "again" as const, label: m.resetHeldTryAgain(), kind: "primary" as const }]
       : []),
-    { action: "ask", label: m.settingsGeneralReset(), kind: "secondary" },
+    { action: "ask", label: saidByApp(m.settingsGeneralReset()), kind: "secondary" },
     ...(view.again
       ? [{ action: "quit" as const, label: m.resetHeldQuit(), kind: "secondary" as const }]
       : []),

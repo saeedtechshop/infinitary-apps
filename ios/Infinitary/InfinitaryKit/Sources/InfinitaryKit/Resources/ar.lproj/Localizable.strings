@@ -5705,6 +5705,7 @@
 "settingsGeneralResetKeptFiles" = "تُحذف أيضًا ملفات العمل المحتفظ بها للمهام المغلقة، %1$@.";
 "settingsGeneralResetQuestion" = "هل تريد إعادة تعيين Infinitary على هذا الحاسوب؟";
 "settingsGeneralResetQuestionBoth" = "هل تريد إعادة تعيين Infinitary على %1$@ وعلى هذا الحاسوب؟";
+"settingsGeneralResetShared" = "يمحو هذا أيضًا مشاريع تطبيق Infinitary ومهامه وإعداداته على هذا الـ Mac، لأن التطبيقين يتشاركانها.";
 "settingsGeneralResetUnreached" = "لم يستجب %1$@، لذا لم يُعَد تعيين أي شيء. أعد المحاولة عندما يصبح في المتناول.";
 "settingsGeneralResetting" = "جارٍ إعادة التعيين…";
 "settingsGeneralShowInDock" = "الإظهار في Dock";

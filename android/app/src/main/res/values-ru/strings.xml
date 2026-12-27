@@ -7070,6 +7070,7 @@
     </plurals>
     <string name="settingsGeneralResetQuestion">Сбросить Infinitary на этом компьютере?</string>
     <string name="settingsGeneralResetQuestionBoth">Сбросить Infinitary на компьютере %1$s и на этом компьютере?</string>
+    <string name="settingsGeneralResetShared">Это также сотрёт проекты, задачи и настройки приложения Infinitary на этом Mac, потому что оба приложения используют их совместно.</string>
     <string name="settingsGeneralResetUnreached">Компьютер %1$s не ответил, поэтому ничего не сброшено. Попробуйте снова, когда он будет доступен.</string>
     <string name="settingsGeneralResetting">Сброс…</string>
     <string name="settingsGeneralShowInDock">Показывать в Dock</string>

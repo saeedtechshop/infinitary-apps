@@ -41,6 +41,7 @@ import {
   sameChord,
   TMUX_PREFIX,
 } from "@shared/keyPresets";
+import { ownPackagePage } from "@shared/ownPackage";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { commandMatches, commandOffered } from "../app/commandRows";
@@ -113,6 +114,7 @@ export function KeyboardTab() {
     secretsTab: useShellStore((s) => s.secretsShown || s.secretsSitesOnly),
     calls: useShellStore((s) => s.callsShown),
     browserDisabled: useShellStore((s) => s.browserDisabled),
+    ownPackage: ownPackagePage(),
   };
   const [query, setQuery] = useState("");
   const [recording, setRecordingState] = useState<Recording | null>(null);

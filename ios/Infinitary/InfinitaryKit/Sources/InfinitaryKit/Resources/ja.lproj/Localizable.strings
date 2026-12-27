@@ -5705,6 +5705,7 @@
 "settingsGeneralResetKeptFiles" = "終了したタスクの残した作業ファイル（%1$@）も削除されます。";
 "settingsGeneralResetQuestion" = "このコンピューターの Infinitary をリセットしますか？";
 "settingsGeneralResetQuestionBoth" = "%1$@ とこのコンピューターの Infinitary をリセットしますか？";
+"settingsGeneralResetShared" = "この Mac の Infinitary アプリのプロジェクト、タスク、設定も消えます。2つのアプリがこれらを共有しているためです。";
 "settingsGeneralResetUnreached" = "%1$@ から応答がなかったため、何もリセットしていません。接続できるようになってからもう一度試してください。";
 "settingsGeneralResetting" = "リセット中…";
 "settingsGeneralShowInDock" = "Dock に表示";

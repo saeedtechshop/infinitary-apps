@@ -5705,6 +5705,7 @@
 "settingsGeneralResetKeptFiles" = "Zachowane pliki robocze zamkniętych zadań, %1$@, też zostaną usunięte.";
 "settingsGeneralResetQuestion" = "Zresetować Infinitary na tym komputerze?";
 "settingsGeneralResetQuestionBoth" = "Zresetować Infinitary na komputerze %1$@ i na tym komputerze?";
+"settingsGeneralResetShared" = "To usunie także projekty, zadania i ustawienia aplikacji Infinitary na tym Macu, ponieważ obie aplikacje korzystają z nich wspólnie.";
 "settingsGeneralResetUnreached" = "Komputer %1$@ nie odpowiedział, więc niczego nie zresetowano. Spróbuj ponownie, gdy będzie w zasięgu.";
 "settingsGeneralResetting" = "Resetowanie…";
 "settingsGeneralShowInDock" = "Pokazuj w Docku";

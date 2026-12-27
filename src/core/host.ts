@@ -60,6 +60,12 @@ export type HostAppInfo = {
    * version that last opened the record.
    */
   readonly sourceOnOwnData?: boolean;
+  /**
+   * Nokhatha, this fork's own package (src/shared/ownPackage.ts): the
+   * official releases' updates are never its own, and it sends no other
+   * computer its own copy. It is `sourceOnOwnData` too.
+   */
+  readonly ownPackage?: boolean;
 };
 
 /** Native notification display. The core decides WHEN; the host decides HOW. */

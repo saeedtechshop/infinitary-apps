@@ -1,4 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
+import { ownPackagePage } from "@shared/ownPackage";
 import type React from "react";
 import {
   Fragment,
@@ -131,6 +132,7 @@ function SearchPanel({
           secretsTab: shell.secretsShown || shell.secretsSitesOnly,
           calls: shell.callsShown,
           browserDisabled: shell.browserDisabled,
+          ownPackage: ownPackagePage(),
         },
         panels,
         thisDesktop().keys,

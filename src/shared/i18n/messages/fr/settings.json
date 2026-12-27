@@ -1090,6 +1090,7 @@
   },
   "settingsGeneralResetQuestion": "Réinitialiser Infinitary sur cet ordinateur ?",
   "settingsGeneralResetQuestionBoth": "Réinitialiser Infinitary sur {home} et sur cet ordinateur ?",
+  "settingsGeneralResetShared": "Cela efface aussi les projets, les tâches et les réglages de l’app Infinitary sur ce Mac, car les deux apps les partagent.",
   "settingsGeneralResetUnreached": "{home} n’a pas répondu, rien n’a donc été réinitialisé. Réessayez quand il sera joignable.",
   "settingsGeneralResetting": "Réinitialisation…",
   "settingsGeneralShowInDock": "Afficher dans le Dock",

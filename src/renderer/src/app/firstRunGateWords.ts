@@ -4,6 +4,7 @@
  * is worded from the catalog when it is shown.
  */
 import * as m from "@shared/i18n/messages.generated";
+import { inOwnName } from "@shared/ownPackage";
 
 export const GATE_TITLE = (): string => m.shellGateTitle();
 
@@ -17,7 +18,7 @@ export const GATE_TITLE = (): string => m.shellGateTitle();
 export const GATE_HOME_TITLE = m.shellGateHomeTitle();
 
 export function gateHomeTitle(): string {
-  return m.shellGateHomeTitle();
+  return inOwnName(m.shellGateHomeTitle());
 }
 
 /** The heading when a subscription is connected and still cannot answer. */

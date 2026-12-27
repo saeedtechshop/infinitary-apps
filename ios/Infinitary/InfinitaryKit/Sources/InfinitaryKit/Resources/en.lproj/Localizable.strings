@@ -5705,6 +5705,7 @@
 "settingsGeneralResetKeptFiles" = "Kept working files of closed tasks, %1$@, go too.";
 "settingsGeneralResetQuestion" = "Reset Infinitary on this computer?";
 "settingsGeneralResetQuestionBoth" = "Reset Infinitary on %1$@ and this computer?";
+"settingsGeneralResetShared" = "This also erases the projects, tasks and settings of the Infinitary app on this Mac, because the two share them.";
 "settingsGeneralResetUnreached" = "%1$@ did not answer, so nothing was reset. Try again once it is in reach.";
 "settingsGeneralResetting" = "Resetting…";
 "settingsGeneralShowInDock" = "Show in dock";

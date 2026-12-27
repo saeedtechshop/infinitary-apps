@@ -1,5 +1,6 @@
 import { fileSizeWords } from "@shared/attachments";
 import * as m from "@shared/i18n/messages.generated";
+import { inOwnName, ownPackagePage } from "@shared/ownPackage";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Button } from "../design";
 import { SettingRow } from "./settingRows";
@@ -94,10 +95,12 @@ export function ResetRow({ home }: { home?: string } = {}) {
     <SettingRow
       id="reset-infinitary"
       error={error}
-      title={m.settingsGeneralReset()}
-      description={
-        home ? m.settingsGeneralResetDescriptionBoth({ home }) : m.settingsGeneralResetDescription()
-      }
+      title={inOwnName(m.settingsGeneralReset())}
+      description={inOwnName(
+        home
+          ? m.settingsGeneralResetDescriptionBoth({ home })
+          : m.settingsGeneralResetDescription(),
+      )}
       detail={
         asking ? (
           <div
@@ -105,12 +108,18 @@ export function ResetRow({ home }: { home?: string } = {}) {
             style={{ display: "grid", gap: "var(--space-2)", marginBlockStart: "var(--space-3)" }}
           >
             <div style={{ fontSize: "var(--text-sm)", fontWeight: 500, color: "var(--fg-1)" }}>
-              {home
-                ? m.settingsGeneralResetQuestionBoth({ home })
-                : m.settingsGeneralResetQuestion()}
+              {inOwnName(
+                home
+                  ? m.settingsGeneralResetQuestionBoth({ home })
+                  : m.settingsGeneralResetQuestion(),
+              )}
             </div>
             {[
-              home ? m.settingsGeneralResetDeletesBoth() : m.settingsGeneralResetDeletes(),
+              inOwnName(
+                home ? m.settingsGeneralResetDeletesBoth() : m.settingsGeneralResetDeletes(),
+              ),
+              // Nokhatha's folder is the official app's too (docs/nokhatha.md).
+              ...(ownPackagePage() ? [m.settingsGeneralResetShared()] : []),
               ...(openLinks > 0 ? [m.settingsGeneralResetOpenLinks({ count: openLinks })] : []),
               ...(openTasks > 0 ? [m.settingsGeneralResetOpenTasks({ count: openTasks })] : []),
               ...(keptBytes > 0
@@ -147,7 +156,7 @@ export function ResetRow({ home }: { home?: string } = {}) {
                 pending={resetting}
                 pendingLabel={m.settingsGeneralResetting()}
               >
-                {m.settingsGeneralReset()}
+                {inOwnName(m.settingsGeneralReset())}
               </Button>
             </span>
           </div>

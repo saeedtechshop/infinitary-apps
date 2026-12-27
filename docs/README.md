@@ -137,6 +137,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `release-notes.md`: the release notes ledger, version tracking and the startup note.
 - `alpha.md`: alpha, stable and public downloads, cutting an alpha and promoting one.
 - `local-code-signing.md`: local code signing on macOS.
+- `nokhatha.md`: this fork's own Mac package on the official app's data folder: how it is made, how the two apps stay apart and how to go back.
 - `mac-installation.md`: installing and updating Infinitary on a Mac.
 - `windows.md`: the Windows installer and its checks.
 - `windows-private-files.md`: private files on Windows.
