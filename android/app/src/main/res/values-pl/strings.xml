@@ -7070,6 +7070,7 @@
     </plurals>
     <string name="settingsGeneralResetQuestion">Zresetować Infinitary na tym komputerze?</string>
     <string name="settingsGeneralResetQuestionBoth">Zresetować Infinitary na komputerze %1$s i na tym komputerze?</string>
+    <string name="settingsGeneralResetShared">To usunie także projekty, zadania i ustawienia aplikacji Infinitary na tym Macu, ponieważ obie aplikacje korzystają z nich wspólnie.</string>
     <string name="settingsGeneralResetUnreached">Komputer %1$s nie odpowiedział, więc niczego nie zresetowano. Spróbuj ponownie, gdy będzie w zasięgu.</string>
     <string name="settingsGeneralResetting">Resetowanie…</string>
     <string name="settingsGeneralShowInDock">Pokazuj w Docku</string>
