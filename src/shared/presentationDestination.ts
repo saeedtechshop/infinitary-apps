@@ -2,9 +2,9 @@ import { z } from "zod";
 import { forgeOf } from "./forge";
 import {
   CHANGE_REQUEST_HOSTS,
-  CHANGE_REQUEST_KINDS,
-  type ChangeRequestKind,
   changeRequestHostAt,
+  SIGN_IN_KINDS,
+  type SignInKind,
 } from "./forgeKinds";
 
 /** Project identity and audience, read from a description host independently of native uploads. */
@@ -13,8 +13,12 @@ export const hostedPresentationDestinationSchema = z.strictObject({
   projectId: z.number().int().positive().safe(),
   fullName: z.string().min(1),
   visibility: z.enum(["public", "private", "internal"]),
-  /** Older saved stories named only the two public hosts. */
-  format: z.enum(CHANGE_REQUEST_KINDS).optional(),
+  /**
+   * How the host draws a description. Older saved stories named only the two
+   * public hosts, and a Forgejo story names GitHub's form, which Forgejo
+   * draws, so every version of the app reads it.
+   */
+  format: z.enum(SIGN_IN_KINDS).optional(),
   /** Contributions publish text when fork-upload visibility has not been established. */
   media: z.literal("card-only").optional(),
 });
@@ -50,7 +54,7 @@ export function localPresentation(
   return !hostedPresentation(destination) && destination.kind === "local";
 }
 
-export function presentationFormat(destination: HostedPresentationDestination): ChangeRequestKind {
+export function presentationFormat(destination: HostedPresentationDestination): SignInKind {
   return destination.format ?? changeRequestHostAt(destination.host)?.kind ?? "github";
 }
 

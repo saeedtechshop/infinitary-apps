@@ -82,6 +82,7 @@ It is `keepRecordBeforeSourceRun`, the copy a run from source keeps (`docs/saved
 When the copy cannot be kept, Nokhatha says so and does not open the record.
 
 This fork adds no database migration and changes no saved format, so the official release it is built from opens the folder after it: quit Nokhatha, then open the official app.
+That release knows no Forgejo: it reads a Forgejo project as a plain Git host, so a merge there pushes to the project's main branch and reads no checks (`docs/saved-data-compatibility.md`, "Forgejo projects").
 A build from a newer release can move the record past what an older official app opens.
 Then quit both apps, and in the data folder delete the files ending in `-wal` and `-shm` beside `firstmate.db` and `knowledge/knowledge.db`, copy the files of `before-nokhatha/` over the ones there, and open the older app.
 Work done since that copy is not in it.

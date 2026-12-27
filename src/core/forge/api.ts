@@ -1,10 +1,5 @@
 import type { Readable } from "node:stream";
-import {
-  type ChangeRequestKind,
-  changeRequestKind,
-  type ServerApi,
-  serverFactsAt,
-} from "@shared/forgeKinds";
+import { type ServerApi, type SignInKind, serverFactsAt, signInKind } from "@shared/forgeKinds";
 import { ForgeError } from "./forge";
 
 /**
@@ -33,11 +28,11 @@ export const API_OVERSIZE_HOLD_BYTES = API_PER_PAGE_MAX * API_RESPONSE_MAX_BYTES
 /** Calls a task may make through the gateway in one run of the app. */
 export const API_CALLS_PER_TASK = 200;
 
-/** The kinds whose REST API the crew reaches through the app's sign-in: every change-request kind. */
-export type RawApiKind = ChangeRequestKind;
+/** The kinds whose REST API the crew reaches through the app's sign-in: every kind the app signs in to. */
+export type RawApiKind = SignInKind;
 
 export function rawApiKind(kind: string | null | undefined): RawApiKind | undefined {
-  return changeRequestKind(kind);
+  return signInKind(kind);
 }
 
 /**

@@ -113,6 +113,9 @@ export const PROJECT_ABSENCE_WORDS = {
   fileRequires:
     // i18n-exempt: a tool answer served to the agent, not shown to a person
     "Project not recorded: the repository's own .infinitary/settings.json sets requireChecks true, so its checks stay required. Only a change to that file turns them off.",
+  personDeclares:
+    // i18n-exempt: a tool answer served to the agent, not shown to a person
+    "Project not recorded: on Forgejo only the captain says a project runs no checks, by turning off Require pull request checks in Settings, Projects. Until then a merge there with no check is refused.",
   ran: (names: readonly string[]) =>
     `Project not recorded: ${names.join(", ")} ran at this version, so the project runs checks.`,
 } as const;
@@ -606,6 +609,8 @@ export class CheckChangeTool {
     });
     if (after && !after.noChecks && fileManages(after, "requireChecks"))
       return [answer, PROJECT_ABSENCE_WORDS.fileRequires].join("\n");
+    if (after && !after.noChecks && after.host?.kind === "forgejo")
+      return [answer, PROJECT_ABSENCE_WORDS.personDeclares].join("\n");
     // The personal workspace takes no project settings.
     if (!after?.noChecks) return [answer, PROJECT_ABSENCE_WORDS.elsewhere].join("\n");
     return [answer, before ? PROJECT_ABSENCE_WORDS.already : PROJECT_ABSENCE_WORDS.recorded].join(

@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chipWords, HERE } from "@shared/deviceNames";
 import type { ComputerReach, DeviceView } from "@shared/devices";
+import { installForgejoInstances } from "@shared/forgejoInstances";
 import {
   HELD_ROOM_WAIT,
   MODEL_WAIT,
@@ -761,6 +762,27 @@ describe("AutomaticPlacement's word on a computer a started task cannot move to"
       expect(await w.placement.moveRefusal(record, path, macMini.id, "Mac mini")).toBeUndefined();
     } finally {
       w.dispose();
+    }
+  });
+
+  // docs/forge.md, "Forgejo": the app signs in to no Forgejo server on any computer, so no
+  // missing sign-in there keeps a project from a computer that runs work.
+  it("moves a project on a declared Forgejo instance, which has no sign-in to miss", async () => {
+    const base = "https://git.example.com:3000";
+    installForgejoInstances({ instances: [{ base, host: "git.example.com:3000" }] });
+    const w = answering({ ...mini, signIns: signedInTo() });
+    try {
+      const forgejo: RepoView = {
+        ...ledger,
+        origin: `${base}/lab/ledger.git`,
+        host: { kind: "forgejo", name: "git.example.com:3000" },
+      };
+      expect(
+        await w.placement.moveRefusal(record, forgejo, macMini.id, "Mac mini"),
+      ).toBeUndefined();
+    } finally {
+      w.dispose();
+      installForgejoInstances(undefined);
     }
   });
 

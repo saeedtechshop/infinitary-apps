@@ -20,7 +20,7 @@ import {
 } from "@shared/contributions";
 import { decisionCardsOf } from "@shared/decisionCards";
 import { type ForgeKind, forgeOf, type KnownForgeHost } from "@shared/forge";
-import { changeRequestHost } from "@shared/forgeKinds";
+import { changeRequestHost, signsInTo } from "@shared/forgeKinds";
 import * as m from "@shared/i18n/messages.generated";
 import { AUTOMATIC_COMPUTER, placementRequirementsSchema } from "@shared/placement";
 import {
@@ -30,6 +30,7 @@ import {
   sameSettings,
   settingKeysOf,
 } from "@shared/projectFiles";
+import { projectForge, savedForge } from "@shared/projectForge";
 import {
   BATCH_HOST_REFUSAL,
   BATCHES_OFF_REFUSAL,
@@ -177,9 +178,7 @@ type RepoNaming = Pick<RepoView, "id" | "name" | "path">;
 function hostOf(row: Pick<Row, "origin" | "forge_kind" | "forge_host">): RepoHost {
   // Where the project lives is stamped at insert or approved address change; a row
   // written without it reads its origin the same way the stamp would.
-  return repoHostFrom(
-    row.forge_kind ? { kind: row.forge_kind, host: row.forge_host } : forgeOf(row.origin),
-  );
+  return repoHostFrom(projectForge(row.origin, { kind: row.forge_kind, host: row.forge_host }));
 }
 
 function fromRow(
@@ -327,6 +326,7 @@ export function saveNewRepo(
       spec.project === undefined
         ? ensureRepoProject(db, repo, Date.now(), spec.projectKey)
         : joinableProject(db, spec.project);
+    const lives = savedForge({ kind: repo.host?.kind ?? "none", host: repo.host?.name ?? null });
     db.prepare(
       `INSERT INTO repos (id, path, name, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, added_at, runs_on, project_id)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -337,8 +337,8 @@ export function saveNewRepo(
       repo.setupKind,
       repo.kind,
       repo.origin,
-      repo.host?.kind ?? "none",
-      repo.host?.name ?? null,
+      lives.kind,
+      lives.host,
       repo.delivery,
       repo.autonomy ? 1 : 0,
       repo.rigor,
@@ -550,7 +550,8 @@ export class RepoRegistry {
     let moved = 0;
     for (const row of rows) {
       const where = forgeOf(row.origin, known);
-      if (where.kind === "git" || where.kind === "none" || !where.host) continue;
+      // A Forgejo project's row stays the plain Git host every version reads (`savedForge`).
+      if (!signsInTo(where.kind) || !where.host) continue;
       moved += stamp.run(where.kind, where.host, row.id).changes;
       this.projection?.delete(row.id);
     }
@@ -887,10 +888,11 @@ export class RepoRegistry {
     const name = changes.name ?? repo.name;
     const path = changes.path === undefined ? repo.path : realpathSync(resolve(changes.path));
     const origin = changes.origin === undefined ? repo.origin : changes.origin;
-    const where =
+    const where = savedForge(
       changes.origin === undefined
         ? { kind: repo.host?.kind ?? "none", host: repo.host?.name ?? null }
-        : forgeOf(origin, this.options.knownHosts?.());
+        : forgeOf(origin, this.options.knownHosts?.()),
+    );
     const oldLink = join(this.fleetRoot, repo.name);
     const nextLink = join(this.fleetRoot, name);
     let oldTarget: string | undefined;
@@ -1202,13 +1204,15 @@ export class RepoRegistry {
   /**
    * Record that a project runs no pull request checks, from a crewmate's
    * declaration with its task, version and evidence (docs/forge.md, "A
-   * project with no checks"). A record already there is kept as it is.
+   * project with no checks"). A record already there is kept as it is. On
+   * Forgejo only the person says it, in Settings (docs/forge.md, "Forgejo").
    */
   recordNoChecks(id: string, record: NoChecksRecord): RepoView | undefined {
     const repo = this.get(id);
     if (!repo || repo.kind === "personal") return undefined;
     // The repository's own file decides, so nothing the app reads moves it.
-    if (repo.noChecks || fileManages(repo, "requireChecks")) return repo;
+    if (repo.noChecks || fileManages(repo, "requireChecks") || repo.host?.kind === "forgejo")
+      return repo;
     this.db
       .prepare("UPDATE repos SET no_checks_json = ? WHERE id = ?")
       .run(JSON.stringify(noChecksRecordSchema.parse(record)), id);

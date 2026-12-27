@@ -4,7 +4,7 @@ import type {
   RetainedPresentationMedia,
   StoryAround,
 } from "@shared/changePresentation";
-import { type ChangeRequestKind, changeRequestHost, changeRequestHostAt } from "@shared/forgeKinds";
+import { changeRequestHostAt, type SignInKind, signInKind } from "@shared/forgeKinds";
 import { hostedPresentation, presentationFormat } from "@shared/presentationDestination";
 import { RISK_DIMENSIONS, RISK_WORDS } from "@shared/risk";
 import type { AttachmentMediaType } from "./attachments";
@@ -80,12 +80,11 @@ const NATIVE = {
       throw new Error("Bitbucket keeps no pictures in a description.");
     },
   },
-} as const satisfies Record<ChangeRequestKind, object>;
+} as const satisfies Record<SignInKind, object>;
 
+/** A kind with no forms of its own, such as Forgejo, draws GitHub's. */
 function nativeOf(hostOrKind: string) {
-  return NATIVE[
-    (changeRequestHost(hostOrKind) ?? changeRequestHostAt(hostOrKind))?.kind ?? "github"
-  ];
+  return NATIVE[signInKind(hostOrKind) ?? changeRequestHostAt(hostOrKind)?.kind ?? "github"];
 }
 
 /** The most characters the host keeps in a whole description. */

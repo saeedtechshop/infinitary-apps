@@ -481,6 +481,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/core.intelligence.test.ts` | the whole core: git at the run's own priority, the login shell | 60 s on its boot |
 | `src/core/core.projects.test.ts` | the whole core: git at the run's own priority, the login shell | 60 s on its boot |
 | `src/core/core.savedWork.test.ts` | the whole core booted twice over a project moved without its saved refs, and once over one due for git's cleanup, real git at the run's own priority | 120 s for a case's boots |
+| `src/core/core.forgejo.test.ts` | the whole core, real git at the run's own priority, a stand-in `forgejo-axi` as a Node child per call and its server on loopback | 60 s on its boot; 10 s per case (Mac slowest 1.44 s) |
 | `src/core/core.projectAccountChoices.integration.test.ts` | real project setup and account storage, with disposable local Git repositories | 60 s, including boot |
 | `src/core/core.capture.test.ts` | the whole core, real git, the e2e mock provider's Firstmate and crewmate sessions | 120 s on its boot and on each captain turn |
 | `src/core/core.boot.test.ts` | the whole core, booted once per case, real git | 60 s default per boot |
@@ -514,6 +515,9 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/batches/practice.test.ts` | real git against a bare host, at the run's own priority | 10 s (Mac slowest 1.55 s) |
 | `src/core/orchestrator/baseFollow.test.ts` | real git in a scratch repository, at the run's own priority | 12 s (Mac slowest 2.4 s) |
 | `src/core/orchestrator/repairLineage.bounded.test.ts` | real git in a scratch repository: every case of the rule that a repair declared none is accepted only when its paths and the approved version's own paths agree, at the run's own priority | 200 s for the whole sweep of five approved bases, one test (Mac fastest 40 s) |
+| `src/core/forge/changeLookup.bounded.test.ts` | on Forgejo, a `/bin/sh` stand-in for `forgejo-axi` as a child per lookup, 688 of them for the whole list and 680 for a list read in part; the other hosts answer in the worker | 15 s for each Forgejo case, 5 s default for the others (Mac fastest 2.2 s each) |
+| `src/core/forge/forgejoDelivery.test.ts` | a stand-in `forgejo-axi` as a Node child per call and its server on loopback | 20 s (Mac slowest 3.89 s) |
+| `src/core/forge/providers/forgejo/forgejoForge.test.ts` | a stand-in `forgejo-axi` as a Node child per call and its server on loopback | 15 s (Mac slowest 2.44 s) |
 | `src/core/forge/providers/plainGit.test.ts` | real git, at the run's own priority | 5 s default (five times its slowest is 2.5 s) |
 | `tests/bench-patch-pool.test.ts` | real git, python3's tomllib (benchmark tooling, `scripts/bench/`) | 5 s default |
 | `src/core/personal/personalExtensions.test.ts` | real git, at the run's own priority | 5 s default |

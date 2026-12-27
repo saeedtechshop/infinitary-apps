@@ -2,8 +2,17 @@ import { execFile } from "node:child_process";
 import { readdir, readlink } from "node:fs/promises";
 import { promisify } from "node:util";
 import { hostEnv } from "../hostEnv";
+import { hostPlatform } from "../platform";
 
 const exec = promisify(execFile);
+
+/**
+ * The locale `lsof` and `ps` are read under where their answer holds paths.
+ * Under `C` they write a path's non-ASCII bytes as escapes, which match no
+ * real path. A Mac has `en_US.UTF-8`; a Linux system need not have generated
+ * it, and has `C.UTF-8`.
+ */
+export const LISTING_LOCALE = hostPlatform() === "linux" ? "C.UTF-8" : "en_US.UTF-8";
 
 /**
  * What programs hold open, as the system lists it: lsof on a Mac, /proc on
@@ -26,7 +35,7 @@ export async function readLsof(
     // `-b` keeps lsof off the kernel calls that can block on a stuck mount,
     // which once held a whole reading past its time limit.
     const { stdout } = await exec("/usr/sbin/lsof", ["-b", "-n", "-P", "-w", ...select], {
-      env: hostEnv({ LC_ALL: "C" }),
+      env: hostEnv({ LC_ALL: LISTING_LOCALE }),
       encoding: "utf8",
       timeout: options.timeoutMs,
       ...(options.maxBuffer ? { maxBuffer: options.maxBuffer } : {}),

@@ -1,4 +1,4 @@
-import type { ChangeRequestKind } from "@shared/forgeKinds";
+import type { SignInKind } from "@shared/forgeKinds";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { MergeReview } from "@shared/mergeReview";
@@ -22,7 +22,7 @@ import { escapeCardText } from "./cardText";
  * kind's is the single call that was kept.
  */
 const RELEASE_FILE_CALLS: Record<
-  ChangeRequestKind,
+  SignInKind,
   ((path: string, file: string) => { put: string; link: string } | undefined) | undefined
 > = {
   github: undefined,

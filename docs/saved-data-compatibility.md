@@ -1262,6 +1262,15 @@ It is an optional field in JSON the table already holds, so no migration adds it
 An older build's shape schema strips it on read, so it neither shows the change nor reopens at the turn's end; the task's own effort is already written, so that build's next reopen opens at it.
 The format revision therefore stays at 1.
 
+## Forgejo projects
+
+A project on a declared Forgejo server (`docs/forge.md`, "Forgejo") is saved as what it was before the app knew Forgejo: `repos.forge_kind` is `git` and `repos.forge_host` is the host's name without its port.
+No migration, column or new value belongs to it, so an older build opens the same folder and reads the project as a plain Git host.
+`savedForge` (`src/shared/projectForge.ts`) holds that rule for both writers, `saveNewRepo` and `RepoRegistry.configure`, and `stampKnownHosts` never stamps such a row.
+A story's destination there is the same shape as a GitHub Enterprise one, with the server's host and `media: card-only`.
+An older build that merges such a project's work pushes the branch onto its main branch, as it does for any plain Git host, and reads no checks.
+The declaration is the person's own file, `forgejo-instances`, which an older build ignores.
+
 ## The model that wrote a first mate card
 
 CardStore writes the optional reasoning level to `cards.model_effort`, beside its existing `model`, and keeps both on replaced versions in `card_revisions`.

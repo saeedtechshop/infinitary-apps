@@ -4,6 +4,7 @@ import { speaksSince } from "@shared/contractFeatures";
 import { chipWords, HERE, SYSTEM_WORDS } from "@shared/deviceNames";
 import { type ComputerReach, type DeviceView, deviceLabel, deviceTakesWork } from "@shared/devices";
 import { forgeOf, forgePlace, type KnownForgeHost } from "@shared/forge";
+import { signsInTo } from "@shared/forgeKinds";
 import type { ComputerLoadReading } from "@shared/load";
 import { namesOffering, offeringKey } from "@shared/modelSlots";
 import {
@@ -1108,7 +1109,7 @@ export class AutomaticPlacement {
     // computer's own sign-ins, never from whether the project answered; a project in a
     // plain folder or kept here only crosses in a bundle.
     const where = origin ? forgeOf(origin, this.options.knownForgeHosts?.() ?? []) : undefined;
-    if (!where?.host || where.kind === "git" || where.kind === "none") return undefined;
+    if (!where?.host || !signsInTo(where.kind)) return undefined;
     const host = where.host;
     // One reading for both destinations: each computer's own list of sign-ins
     // and their health, where a lapsed one is no sign-in, and no list or a

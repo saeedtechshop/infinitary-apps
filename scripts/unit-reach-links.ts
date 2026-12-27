@@ -1351,6 +1351,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/core.connection.test.ts",
       "src/core/core.contract.test.ts",
       "src/core/core.feedback.test.ts",
+      "src/core/core.forgejo.test.ts",
       "src/core/core.intelligence.test.ts",
       "src/core/core.lineWait.test.ts",
       "src/core/core.projectAccountChoices.integration.test.ts",

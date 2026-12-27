@@ -298129,7 +298129,7 @@ ${startersHtml()}`;
   const repoKindSchema = _enum(["project", "personal"]);
   const repoDeliverySchema = _enum(["direct-pr", "queue-pr", "local-only"]);
   const repoHostSchema = object({
-    kind: _enum(["github", "gitlab", "bitbucket", "git"]),
+    kind: _enum(["github", "gitlab", "bitbucket", "forgejo", "git"]),
     name: string().nullable()
   }).nullable();
   const batchGapSchema = number().int().positive();

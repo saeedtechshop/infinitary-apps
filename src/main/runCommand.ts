@@ -8,6 +8,7 @@ import { promisify } from "node:util";
 import { runIdentity } from "@core/helper/runAgent";
 import { RUN_RECORD_FILE, requestRunStop, windowsLockHeld } from "@core/helper/windowsTask";
 import { captureLoginPath, hostEnv } from "@core/hostEnv";
+import { LISTING_LOCALE } from "@core/placed/openFiles";
 import { hostPlatform } from "@core/platform";
 import type { DataRefusal } from "@core/storage/dataFolderRefusal";
 import { APP_IDENTITIES } from "@shared/codeNames";
@@ -568,7 +569,7 @@ export async function programWords(
       "/bin/ps",
       ["-ww", "-o", "args=", "-p", String(pid)],
       {
-        env: hostEnv({ LC_ALL: "C" }),
+        env: hostEnv({ LC_ALL: LISTING_LOCALE }),
         encoding: "utf8",
         timeout: RESOURCE_READ_TIMEOUT_MS,
       },

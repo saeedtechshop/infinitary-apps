@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "forgejo-projects",
+      "kind": "feature",
+      "area": "projects",
+      "title": "Projects on your own Forgejo server",
+      "body": "A project on a Forgejo server you name now works like one on GitHub: your crew opens pull requests there, their checks show on the merge card, and your click merges the checked version. Name each server on a line of the forgejo-instances file in the app's data folder, then restart the app. Infinitary reaches the server through the forgejo-axi program you install and never holds your token. A change with a failed, pending or missing check does not merge there.",
+      "noPicture": "This changes which hosts a project can live on, not how any view looks.",
+      "noDocsSite": "Each server is named in a file and reached through a separately installed program, with no Settings view to describe; docs/forge.md holds the steps.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

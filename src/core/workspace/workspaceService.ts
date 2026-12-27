@@ -26,6 +26,7 @@ import {
   resolveCommit,
   reviewDiffBase,
 } from "./changeReading";
+import { deleteTree } from "./deleteTree";
 import { forgeAuthRequired } from "./forgeAuth";
 import {
   APP_GIT_EMAIL,
@@ -1669,16 +1670,6 @@ export class WorkspaceService {
         this.deletions.delete(deletion);
       });
     this.deletions.add(deletion);
-  }
-}
-
-/** `rm -rf` below the UI (../utilityQos.ts), with the in-process delete as the fallback. */
-async function deleteTree(dir: string): Promise<void> {
-  const command = atUtilityQos("rm", ["-rf", dir]);
-  try {
-    await execFileAsync(command.file, command.args);
-  } catch {
-    await rm(dir, { recursive: true, force: true });
   }
 }
 

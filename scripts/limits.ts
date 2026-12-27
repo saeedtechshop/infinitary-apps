@@ -590,6 +590,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a story's map that unpacks past 4 MiB is refused in words; preparation packs at most 1 MB of map data, so the crewmate prepares the story again with fewer map files",
     ),
   },
+  "src/core/forge/forgejoInstances.ts": {
+    MAX_BYTES: physical("refused in words as no list of servers; a shorter file is read at the next start"),
+  },
+  "src/core/forge/providers/forgejo/axi.ts": {
+    MAX_OUTPUT_BYTES: physical("the run stops and reads as no answer, never as green; nothing is assumed"),
+  },
   "src/core/forge/providers/github/attachments.ts": {
     RESPONSE_LIMIT: physical("upload said uncertain; a deliberate retry after the orphan is checked"),
   },

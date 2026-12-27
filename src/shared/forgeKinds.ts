@@ -11,12 +11,19 @@
  * Pure: nothing here reads git, the network or a sign-in.
  */
 
-/** The kinds whose proposed change is a numbered request, in the order the app lists their servers' sign-ins. */
-export const CHANGE_REQUEST_KINDS = ["github", "gitlab", "bitbucket"] as const;
+import { hostPage } from "./forgejoInstances.ts";
+
+/** The kinds whose proposed change is a numbered request. */
+export const CHANGE_REQUEST_KINDS = ["github", "gitlab", "bitbucket", "forgejo"] as const;
 
 export type ChangeRequestKind = (typeof CHANGE_REQUEST_KINDS)[number];
 
-export const SIGN_IN_KINDS = CHANGE_REQUEST_KINDS;
+/**
+ * The kinds the app keeps a sign-in for, in the order it lists their servers'.
+ * Forgejo is none of them: the program the app runs there supplies its own
+ * access (`docs/forge.md`, "Forgejo").
+ */
+export const SIGN_IN_KINDS = ["github", "gitlab", "bitbucket"] as const;
 
 export type SignInKind = (typeof SIGN_IN_KINDS)[number];
 
@@ -27,7 +34,7 @@ export type ServerIntegrationKind = (typeof SERVER_INTEGRATION_KINDS)[number];
 
 export type SignInHost = {
   kind: SignInKind;
-  /** The kind's public host, whose name alone makes it this kind. */
+  /** The kind's public host, whose name alone makes it this kind; empty where it has none. */
   publicHost: string;
   /** The integration a server of this kind is signed in to as, one row per server. */
   serverIntegration: ServerIntegrationKind;
@@ -56,7 +63,7 @@ export type SignInHost = {
   keyScopes?: readonly string[];
 };
 
-export type ChangeRequestHost = SignInHost & {
+export type ChangeRequestHost = Pick<SignInHost, "publicHost"> & {
   kind: ChangeRequestKind;
   changeWord: string;
   /** How a saved change handle names its kind. */
@@ -116,7 +123,9 @@ export type ServerFacts = {
 /** The REST APIs a server of a kind speaks in place of its public host's. */
 export type ServerApi = "bitbucket-data-center";
 
-export const CHANGE_REQUEST_HOSTS: Readonly<Record<ChangeRequestKind, ChangeRequestHost>> = {
+export const CHANGE_REQUEST_HOSTS: Readonly<
+  Record<SignInKind, SignInHost & ChangeRequestHost> & Record<"forgejo", ChangeRequestHost>
+> = {
   github: {
     kind: "github",
     publicHost: "github.com",
@@ -213,6 +222,25 @@ export const CHANGE_REQUEST_HOSTS: Readonly<Record<ChangeRequestKind, ChangeRequ
       api: "bitbucket-data-center",
     },
   },
+  /**
+   * Forgejo on a server the person declared (`docs/forge.md`, "Forgejo"):
+   * no name alone makes a host this kind, and the app keeps no sign-in for it.
+   */
+  forgejo: {
+    kind: "forgejo",
+    publicHost: "",
+    // i18n-exempt: Forgejo's own name for a proposed change
+    changeWord: "pull request",
+    handle: "pr",
+    numberPrefix: "#",
+    requestPath: "pulls",
+    requestPaths: ["pulls"],
+    comparePath: "compare",
+    foldsNames: true,
+    draftTitlePrefix: "WIP: ",
+    quickActions: false,
+    batches: false,
+  },
 };
 
 /**
@@ -231,7 +259,11 @@ export function bitbucketServerProjectPage(owner: string, name: string): string 
   return `projects/${encodeURIComponent(key.toUpperCase())}/repos/${slug}`;
 }
 
-export const SIGN_IN_HOSTS: Readonly<Record<SignInKind, SignInHost>> = CHANGE_REQUEST_HOSTS;
+export const SIGN_IN_HOSTS: Readonly<Record<SignInKind, SignInHost>> = {
+  github: CHANGE_REQUEST_HOSTS.github,
+  gitlab: CHANGE_REQUEST_HOSTS.gitlab,
+  bitbucket: CHANGE_REQUEST_HOSTS.bitbucket,
+};
 
 export function changeRequestKind(kind: string | null | undefined): ChangeRequestKind | undefined {
   return CHANGE_REQUEST_KINDS.find((entry) => entry === kind);
@@ -269,10 +301,13 @@ export function changeHostOf(kind: string | null | undefined): ChangeRequestHost
   return changeRequestHost(kind) ?? CHANGE_REQUEST_HOSTS.github;
 }
 
+/** The kind whose public host this is; a kind with none, such as Forgejo, is never named by a host alone. */
 export function changeRequestHostAt(
   host: string | null | undefined,
-): ChangeRequestHost | undefined {
-  return Object.values(CHANGE_REQUEST_HOSTS).find((entry) => entry.publicHost === host);
+): (SignInHost & ChangeRequestHost) | undefined {
+  return SIGN_IN_KINDS.map((kind) => CHANGE_REQUEST_HOSTS[kind]).find(
+    (entry) => entry.publicHost === host,
+  );
 }
 
 /** Whether an integration kind is one row per signed-in server. */
@@ -329,5 +364,5 @@ export function changePageUrl(
     server && slash > 0
       ? server.projectPage(project.slice(0, slash), project.slice(slash + 1))
       : project;
-  return `https://${host}/${page}/${changeHostOf(kind).requestPath}/${number}`;
+  return `${hostPage(host)}/${page}/${changeHostOf(kind).requestPath}/${number}`;
 }

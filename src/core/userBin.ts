@@ -222,20 +222,41 @@ export type LoginShellMode = "interactive" | "login";
 
 export type LoginShellMiss = "timeout" | "exit" | "unparsable";
 
-/** The shell's search path, and its Claude Code keys (`parseClaudeShellKeys`). */
+/**
+ * The shell's search path, its Claude Code keys (`parseClaudeShellKeys`) and,
+ * on a Mac managed by nix-darwin, what that set up (`parseNixDarwinShellVars`).
+ */
 export type LoginShellAnswer =
-  | { entries: string[]; claudeKeys: Record<string, string> }
+  | {
+      entries: string[];
+      claudeKeys: Record<string, string>;
+      nixDarwin?: Record<string, string>;
+    }
   | { miss: LoginShellMiss };
 
 const PATH_MARK = "__INFINITARY_LOGIN_PATH__";
 const KEY_MARK = "__INFINITARY_CLAUDE_KEY__";
+const NIX_MARK = "__INFINITARY_NIX_DARWIN__";
+
+/**
+ * nix-darwin's shell startup files replace PATH in every shell whose
+ * environment lacks their marker, which an app opened from the Dock does, so
+ * a crewmate's inner shells lost the app's task commands. The marker stops
+ * the whole set-environment file from running again (certificates among it),
+ * so the ask carries every variable that file exports, never the marker
+ * alone: the file is the one `/etc/zshenv` names, and each value the one the
+ * person's shell holds. PATH and TERM are not carried. Without the marker,
+ * as on any other computer, this prints nothing.
+ * `INFINITARY_SYSTEM_ZSHENV` names another startup file for a test.
+ */
+const NIX_DARWIN_COMMAND = `awk -v m='${NIX_MARK}' 'BEGIN{if(!("__NIX_DARWIN_SET_ENVIRONMENT_DONE" in ENVIRON))exit; z=ENVIRON["INFINITARY_SYSTEM_ZSHENV"]; if(z=="")z="/etc/zshenv"; while((getline l<z)>0)if(match(l,/\\/[^ ]*-set-environment/))f=substr(l,RSTART,RLENGTH); if(f=="")exit; while((getline l<f)>0)if(l~/^export [A-Za-z_][A-Za-z0-9_]*=/){k=substr(l,8); sub(/=.*/,"",k); if(k!="PATH"&&k!="TERM"&&(k in ENVIRON))printf "%s%s=%s",m,k,ENVIRON[k]} printf "%s",m}' 2>/dev/null; `;
 
 /**
  * The shell's Claude Code keys the app carries - its reporting keys
  * (`docs/usage.md`, "A company's Claude Code setup") and a gateway's custom
  * headers (`docs/claude-client.md`) - and nothing else of its
  * environment: awk filters them inside the shell, so no other variable is
- * ever printed to the app.
+ * printed to the app, beyond what `NIX_DARWIN_COMMAND` names.
  * It runs before the search path's printf, so the ask's exit status stays
  * the printf's and a missing awk costs only these keys.
  */
@@ -294,6 +315,18 @@ export function parseClaudeShellKeys(output: string): Record<string, string> {
   return keys;
 }
 
+/** The variables `NIX_DARWIN_COMMAND` printed, each between two of its marks. */
+export function parseNixDarwinShellVars(output: string): Record<string, string> {
+  const parts = output.split(PATH_MARK);
+  if (parts.length < 3) return {};
+  const vars: Record<string, string> = {};
+  for (const pair of (parts[parts.length - 3] ?? "").split(NIX_MARK).slice(1, -1)) {
+    const at = pair.indexOf("=");
+    if (at > 0) vars[pair.slice(0, at)] = pair.slice(at + 1);
+  }
+  return vars;
+}
+
 /**
  * The search path the person's own shell builds, asked once of `$SHELL`
  * with `-ilc` (interactive: where nvm and most version managers live) or
@@ -309,7 +342,8 @@ export function readLoginShellPath(
 ): Promise<LoginShellAnswer> {
   const shell = env.SHELL?.trim() || hostPlatformProfile().loginShell;
   const flags = mode === "interactive" ? "-ilc" : "-lc";
-  const command = `${CLAUDE_KEYS_COMMAND}printf '%s%s%s' '${PATH_MARK}' "$PATH" '${PATH_MARK}'`;
+  // The nix-darwin variables go first: a Claude key's value runs to the path's mark.
+  const command = `${NIX_DARWIN_COMMAND}${CLAUDE_KEYS_COMMAND}printf '%s%s%s' '${PATH_MARK}' "$PATH" '${PATH_MARK}'`;
   return new Promise((resolve) => {
     let settled = false;
     const finish = (outcome: LoginShellAnswer) => {
@@ -350,9 +384,16 @@ export function readLoginShellPath(
         return;
       }
       const entries = parseMarkedPath(output);
-      finish(
-        entries ? { entries, claudeKeys: parseClaudeShellKeys(output) } : { miss: "unparsable" },
-      );
+      if (!entries) {
+        finish({ miss: "unparsable" });
+        return;
+      }
+      const nixDarwin = parseNixDarwinShellVars(output);
+      finish({
+        entries,
+        claudeKeys: parseClaudeShellKeys(output),
+        ...(Object.keys(nixDarwin).length > 0 ? { nixDarwin } : {}),
+      });
     });
   });
 }

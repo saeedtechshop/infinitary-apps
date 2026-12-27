@@ -1,5 +1,6 @@
 import type { ProjectFileSettings, ProjectSettingChange } from "@shared/projectFiles";
-import type { RepoView } from "@shared/repos";
+import { savedForge } from "@shared/projectForge";
+import { type RepoView, repoHostFrom } from "@shared/repos";
 import { contractChange, listsChange } from "./contractChanges";
 
 /**
@@ -10,6 +11,13 @@ import { contractChange, listsChange } from "./contractChanges";
  * task's revision, unreadable there.
  */
 export const PROJECT_FILE_WORKING_BRANCH = contractChange("project-file-working-branch");
+
+/**
+ * A project on Forgejo (`forgejo-projects.md`). A view from before the
+ * change reads where a project lives as a closed set, so it is told the
+ * plain Git host that the project's own row keeps.
+ */
+export const FORGEJO_PROJECTS = contractChange("forgejo-projects");
 
 /** The answers that carry whole repositories, each as its channel answers it. */
 const REPO_ANSWERS: Record<
@@ -55,6 +63,12 @@ function olderRepo(repo: RepoView): RepoView {
   };
 }
 
+function onPlainHost(repo: RepoView): RepoView {
+  return repo?.host?.kind === "forgejo"
+    ? { ...repo, host: repoHostFrom(savedForge({ kind: "forgejo", host: repo.host.name })) }
+    : repo;
+}
+
 /** An answer as `changes`' view reads it. */
 export function reposFor(
   channel: string,
@@ -62,8 +76,12 @@ export function reposFor(
   changes: readonly string[] | null | undefined,
 ): unknown {
   const shape = REPO_ANSWERS[channel];
-  if (!shape || value == null || listsChange(changes, PROJECT_FILE_WORKING_BRANCH)) return value;
-  return shape(value, olderRepo);
+  const older = [
+    ...(listsChange(changes, PROJECT_FILE_WORKING_BRANCH) ? [] : [olderRepo]),
+    ...(listsChange(changes, FORGEJO_PROJECTS) ? [] : [onPlainHost]),
+  ];
+  if (!shape || value == null || older.length === 0) return value;
+  return shape(value, (repo) => older.reduce((kept, read) => read(kept), repo));
 }
 
 /**

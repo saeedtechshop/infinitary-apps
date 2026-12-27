@@ -3928,6 +3928,7 @@
                         "github",
                         "gitlab",
                         "bitbucket",
+                        "forgejo",
                         "git"
                       ]
                     },
@@ -6509,6 +6510,7 @@
                           "github",
                           "gitlab",
                           "bitbucket",
+                          "forgejo",
                           "git"
                         ]
                       },
@@ -9460,6 +9462,7 @@
                       "github",
                       "gitlab",
                       "bitbucket",
+                      "forgejo",
                       "git"
                     ]
                   },
@@ -11929,6 +11932,7 @@
                       "github",
                       "gitlab",
                       "bitbucket",
+                      "forgejo",
                       "git"
                     ]
                   },
@@ -25562,6 +25566,7 @@
                       "github",
                       "gitlab",
                       "bitbucket",
+                      "forgejo",
                       "git"
                     ]
                   },

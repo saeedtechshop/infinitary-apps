@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { deviceLabel } from "@shared/devices";
 import { settingFrom } from "@shared/envSettings";
 import { installSshHostName, type KnownForgeHost } from "@shared/forge";
+import { installForgejoInstances } from "@shared/forgejoInstances";
 import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
 import { runAntigravityMultiAccount, runComingSoonProviders } from "@shared/providers";
@@ -35,6 +36,7 @@ import { startHomeFeedback } from "./feedback/feedbackHost";
 import { homeCardFileReads } from "./files/cardFileReads";
 import { startHomeFiles } from "./files/homeFiles";
 import { startFirstLaunch } from "./firstLaunch";
+import { readForgejoInstances } from "./forge/forgejoInstances";
 import { startHomeForges } from "./forge/homeForges";
 import { startHomeSignIns } from "./forge/signInValues";
 import { startHomeFreezeRecorder } from "./freeze/homeRecorder";
@@ -261,6 +263,8 @@ export async function createServices(
   // of this computer's SSH config lives on the forge the alias names, a known
   // host included (docs/forge.md, "An SSH host alias").
   installSshHostName(sshHostName, knownHosts);
+  // The Forgejo servers the person declared, read once at each start (docs/forge.md, "Forgejo").
+  installForgejoInstances(readForgejoInstances(paths.forgejoInstancesFile));
   const runbookSource = resolveSelfSourceDir({
     isPackaged: host.app.packaged,
     resourcesPath: host.app.resourcesDir,
