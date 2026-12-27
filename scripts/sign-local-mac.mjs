@@ -36,7 +36,12 @@ function resolveOsxSign() {
   return appBuilderLib("@electron/osx-sign");
 }
 
-export async function sign(configuration) {
+/**
+ * Signs the bundle with this Mac's local identity and proves it carries
+ * `requirementOf(identity)`: the dev app's own, or another package's under its
+ * own identifier (./sign-nokhatha-mac.mjs).
+ */
+export async function signLocally(configuration, requirementOf = (identity) => identity.requirement) {
   const identity = ensureLocalSigningIdentity({
     log: (message) => console.log(`  • ${message}`),
   });
@@ -64,8 +69,11 @@ export async function sign(configuration) {
     }),
   );
 
-  assertSatisfiesRequirement(configuration.app, identity.requirement);
+  assertSatisfiesRequirement(configuration.app, requirementOf(identity));
   console.log(`  • local designated requirement: ${readDesignatedRequirement(configuration.app)}`);
 }
+
+// electron-builder hands its packager as a second argument, which is no requirement.
+export const sign = (configuration) => signLocally(configuration);
 
 export default sign;
