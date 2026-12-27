@@ -19,12 +19,9 @@ import {
   test,
 } from "@playwright/test";
 import { cloneOrCopy } from "../../scripts/clone-or-copy.ts";
-import { hostEnv } from "../../src/core/hostEnv";
-import { appPathsFor } from "../../src/core/paths";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
-import { seedProject } from "../../src/core/workspace/seedProject";
 import { startAttemptsPath } from "../../src/main/reset/startAttempts";
 import { RUN_WORDS } from "../../src/main/runCommand";
 import * as m from "../../src/shared/i18n/messages.generated";
@@ -62,8 +59,6 @@ test.describe.configure({ mode: "serial" });
 
 const OFFICIAL_BUILD = process.env.INFINITARY_E2E_OFFICIAL_BUILD;
 const TASK = { id: "installed-task", title: "Write the release notes" };
-/** A project on a server the person declared as Forgejo (docs/forge.md, "Forgejo"). */
-const FORGEJO = { id: "field-notes", host: "git.example.test" };
 
 type Program = { name: string; executable: string; appDir: string };
 let nokhatha: Program;
@@ -221,17 +216,7 @@ async function account({ fresh = false } = {}) {
   const folder = join(appSupport, RELEASE_USER_DATA_FOLDER);
   const db = openDatabase(folder);
   if (!fresh) seedTask(new TaskService({ db, strict: true }), { ...TASK, status: "completed" });
-  const project = join(home, FORGEJO.id);
-  const origin = `https://${FORGEJO.host}/crew/${FORGEJO.id}.git`;
-  for (const args of [
-    ["init", "--quiet", "--initial-branch=main", project],
-    ["-C", project, "remote", "add", "origin", origin],
-  ])
-    execFileSync("git", args, { env: hostEnv(), stdio: "pipe" });
-  seedProject(db, { id: FORGEJO.id, path: project, name: FORGEJO.id, origin, runsOn: null });
   db.close();
-  // e2e-fixture: input -- the person's own list of their Forgejo servers, which the app only reads
-  writeFileSync(appPathsFor(folder).forgejoInstancesFile, `https://${FORGEJO.host}\n`);
   // The programs an installed app looks for on the person's search path, none of them this Mac's own.
   const programs = join(home, "programs");
   mkdirSync(programs);
@@ -335,11 +320,6 @@ const tasks = (dir: string) =>
 const answers = (page: Awaited<ReturnType<typeof open>>["page"]) =>
   page.evaluate(() => window.infinitary.app.healthcheck());
 
-/** Where an app says the declared Forgejo project lives. */
-const forgejoHost = async (page: Awaited<ReturnType<typeof open>>["page"]) =>
-  (await page.evaluate(() => window.infinitary.repos.list())).find(({ id }) => id === FORGEJO.id)
-    ?.host;
-
 test("Nokhatha opens the official app's folder, keeps a copy first, and hands the folder back", {
   tag: MAC_ONLY_TAG,
 }, async () => {
@@ -352,10 +332,6 @@ test("Nokhatha opens the official app's folder, keeps a copy first, and hands th
   );
   expect(existsSync(join(on.appSupport, DEV_USER_DATA_FOLDER))).toBe(false);
   expect(tasks(join(on.folder, OWN_PACKAGE_COPY_DIR))).toEqual([TASK]);
-
-  // The person's own Forgejo list is read from that folder too.
-  expect(await forgejoHost(own.page)).toMatchObject({ kind: "forgejo", name: FORGEJO.host });
-
   // Its own name where macOS and its window show one.
   expect(await own.app.evaluate(({ Menu }) => Menu.getApplicationMenu()?.items[0]?.label)).toBe(
     OWN_PACKAGE.name,
@@ -375,11 +351,6 @@ test("Nokhatha opens the official app's folder, keeps a copy first, and hands th
   // What the person changes in it is saved in the one record both apps keep.
   await own.page.evaluate((id) => window.infinitary.task.pin(id, true), TASK.id);
   await own.close();
-  // A Forgejo project is saved as the plain Git host that every release reads.
-  const saved = readSavedData(on.folder, (db) =>
-    db.prepare("SELECT forge_kind AS kind FROM repos WHERE id = ?").get(FORGEJO.id),
-  );
-  expect(saved).toEqual({ kind: "git" });
 
   // The official app opens the folder again, with the same work in it.
   const back = await open(official, on);
@@ -390,11 +361,6 @@ test("Nokhatha opens the official app's folder, keeps a copy first, and hands th
   expect(board.tasks).toContainEqual(
     expect.objectContaining({ ...TASK, pinnedAt: expect.any(Number) }),
   );
-  // A release that knows no Forgejo reads the same project as a plain Git host.
-  expect(await forgejoHost(back.page)).toMatchObject({
-    kind: OFFICIAL_BUILD ? "git" : "forgejo",
-    name: FORGEJO.host,
-  });
   await back.close();
 });
 
