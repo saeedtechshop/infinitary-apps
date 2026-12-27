@@ -171554,6 +171554,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `この Mac の Infinitary アプリのプロジェクト、タスク、設定も消えます。2つのアプリがこれらを共有しているためです。`;
       case "ko":
         return `이 Mac의 Infinitary 앱에 있는 프로젝트, 작업, 설정도 함께 지워져요. 두 앱이 이를 함께 쓰기 때문이에요.`;
+      case "pl":
+        return `To usunie także projekty, zadania i ustawienia aplikacji Infinitary na tym Macu, ponieważ obie aplikacje korzystają z nich wspólnie.`;
       case "pt-BR":
         return `Isso também apaga os projetos, as tarefas e os ajustes do app Infinitary neste Mac, porque os dois apps os compartilham.`;
       case "ru":
