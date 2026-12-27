@@ -87,7 +87,7 @@ A host keeps at most one open pull request for each pair of head branch and base
 A lookup says which one it means (`WhichChange`, `src/core/forge/forge.ts`):
 
 - **`base`** answers only the open one onto that base, or none.
-  GitHub, GitLab and Bitbucket Cloud are asked for the pair (`base`, `target_branch`, `destination.branch.name`); Bitbucket Data Center's list takes no base, so the pair is found in what it answered.
+  GitHub, GitLab and Bitbucket Cloud are asked for the pair (`base`, `target_branch`, `destination.branch.name`); the lists of Bitbucket Data Center and Forgejo take no base, so the pair is found in what they answered (`fromRef` and `toRef`, `head.ref` and `base.ref`).
 - **`number`** answers that one while it is open, else the host's first from the branch, so its reader compares the number it got.
 - With neither, the host's first from the branch.
 

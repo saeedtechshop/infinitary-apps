@@ -1,8 +1,12 @@
+import { chmodSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { stub } from "../../../tests/helpers/githubForgeStub";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { Forge } from "./forge";
 import { BitbucketForge } from "./providers/bitbucket/bitbucketForge";
 import { DataCenterForge } from "./providers/bitbucket/dataCenterForge";
+import { ForgejoForge } from "./providers/forgejo/forgejoForge";
 import { GitLabForge } from "./providers/gitlab/gitlabForge";
 
 // Bounded check of outside issue #354's first half: a lookup that names a base answers only an
@@ -46,6 +50,8 @@ type Host = {
   /** What this host's list could hold beside the branch's own requests. */
   others: Open[];
   make: (open: () => Open[]) => Promise<Forge>;
+  /** A host reached through a program runs it once per lookup (docs/test-cohorts.md, "Budgets"). */
+  budgetMs?: number;
 };
 
 const answering =
@@ -203,11 +209,54 @@ const HOSTS: Host[] = [
       );
     },
   },
+  {
+    name: "Forgejo",
+    others: [OTHER_BRANCH, FORK_BRANCH],
+    budgetMs: 15_000,
+    make: async (open) => {
+      const base = "https://forgejo.example.com";
+      const folder = scratchDir("infinitary-forgejo-lookup-");
+      const answer = join(folder, "answer.json");
+      const program = join(folder, "forgejo-axi");
+      writeFileSync(program, `#!/bin/sh\nexec cat '${answer}'\n`);
+      chmodSync(program, 0o755);
+      return new ForgejoForge(
+        { kind: "forgejo", host: "forgejo.example.com", owner: "lab", name: "app", dir: "/r" },
+        { base, host: "forgejo.example.com" },
+        {
+          program: {
+            // The app finds the program before each run, so the program prints what is open then:
+            // forgejo-axi's paged answer to the list, every open pull request into the repository.
+            find: () => {
+              const data = open().map((item) => ({
+                number: item.number,
+                title: "fix: the meter",
+                body: "Why",
+                state: "open",
+                merged: false,
+                html_url: `${base}/lab/app/pulls/${item.number}`,
+                head: {
+                  ref: item.branch,
+                  sha: HEAD,
+                  repo: { full_name: item.from === "fork" ? "someone/app" : "lab/app" },
+                },
+                base: { ref: item.base, repo: { full_name: "lab/app" } },
+              }));
+              writeFileSync(answer, JSON.stringify({ data, page_info: { complete: true } }));
+              return program;
+            },
+          },
+        },
+      );
+    },
+  },
 ];
 
 describe("a lookup of a branch's open request by head and base (#354)", () => {
   for (const host of HOSTS)
-    it(`answers only the one named on ${host.name}, whatever else is open`, async () => {
+    it(`answers only the one named on ${host.name}, whatever else is open`, {
+      timeout: host.budgetMs,
+    }, async () => {
       let open: Open[] = [];
       const forge = await host.make(() => open);
       const wrong: string[] = [];

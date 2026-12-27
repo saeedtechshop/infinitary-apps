@@ -17,6 +17,8 @@ import {
   ForgeWriteError,
   isFullCommitId,
   type MergeAnswer,
+  type WhichChange,
+  whichOf,
 } from "../../forge";
 import { ForgejoAxi, ForgejoAxiError, type ForgejoProgram } from "./axi";
 
@@ -242,20 +244,33 @@ export class ForgejoForge implements Forge {
     }
   }
 
-  /** The open pull request from the branch of this repository; a fork's branch of the same name is another's. */
-  async changeFor(branch: string): Promise<ForgeChange | null> {
-    const listed = await this.list<{ head?: RefJson | null; number?: unknown }>(
-      `${this.repositoryPath()}/pulls?state=open&sort=recentupdate`,
-    );
-    const open = listed.items.find(
+  /**
+   * The open pull request from the branch of this repository that `which` means; a fork's branch
+   * of the same name is another's. The list cannot ask for one branch, so a list the program did
+   * not read to its end answers only the very one `which` names, or the branch's first.
+   */
+  async changeFor(branch: string, which?: WhichChange): Promise<ForgeChange | null> {
+    const listed = await this.list<{
+      head?: RefJson | null;
+      base?: RefJson | null;
+      number?: unknown;
+    }>(`${this.repositoryPath()}/pulls?state=open&sort=recentupdate`);
+    const own = listed.items.filter(
       (pull) =>
         pull.head?.ref === branch &&
         typeof pull.head.repo?.full_name === "string" &&
         this.isRepository(pull.head.repo.full_name),
     );
-    if (open) return this.changeOf(this.pullOf(open));
-    if (!listed.complete) throw this.unreadableError("every open pull request");
-    return null;
+    const facts = (pull: (typeof own)[number]) => ({
+      number: typeof pull.number === "number" ? pull.number : undefined,
+      base: typeof pull.base?.ref === "string" ? pull.base.ref : undefined,
+    });
+    const open = whichOf(own, which, facts);
+    const named =
+      open !== undefined &&
+      (which === undefined || "base" in which || facts(open).number === which.number);
+    if (!named && !listed.complete) throw this.unreadableError("every open pull request");
+    return open ? this.changeOf(this.pullOf(open)) : null;
   }
 
   /**
