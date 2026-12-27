@@ -75,7 +75,7 @@ export function releaseVersion(root) {
   const tag = toolOutput(root, "git", [
     "describe", "--tags", "--abbrev=0", "--match", "v[0-9]*", "--exclude", "*-*", "HEAD",
   ]);
-  if (!tag) throw new Error("No release tag is behind this commit. Get the tags with `git fetch --tags`, then run this again.");
+  if (!tag) throw new Error("No release tag is behind this commit. This fork keeps none, so add the upstream project's tags to this working copy (`git fetch <upstream remote> --tags`), then run this again.");
   return tag.slice(1);
 }
 

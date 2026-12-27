@@ -93,7 +93,19 @@ describe("Nokhatha's package (electron-builder.nokhatha.yml)", () => {
     expect(own.extends).toBe("./electron-builder.yml");
     expect(map(own.mac).identity).toBe("-");
     expect(map(own.mac).sign).toBe("./scripts/sign-nokhatha-mac.mjs");
+    // Intent: Nokhatha runs under Hardened Runtime; its local certificate has no
+    // Apple team, so library validation must be off or it exits at launch.
     expect(map(own.mac).hardenedRuntime).toBe(true);
+    expect(map(own.mac).entitlements).toBe("packaging/nokhatha/entitlements.plist");
+    expect(map(own.mac).entitlementsInherit).toBe(map(own.mac).entitlements);
+    const plist = readFileSync(join(root, String(map(own.mac).entitlements)), "utf8");
+    const keys = [...plist.matchAll(/<key>([^<]+)<\/key>/g)].map((match) => match[1]);
+    expect(keys.sort()).toEqual([
+      "com.apple.security.cs.allow-jit",
+      "com.apple.security.cs.disable-library-validation",
+      "com.apple.security.device.audio-input",
+    ]);
+    expect(plist.match(/<true\/>/g)).toHaveLength(3);
   });
 
   it("is made in a folder the dev package's own check never reads", () => {
