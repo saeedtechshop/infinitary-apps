@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "nokhatha-hardened-runtime",
+      "reason": "Build and signing configuration for a local package this fork makes for one person; the shipped release and what people see are unchanged."
+    }
+  ]
+}
