@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { stub } from "../../../tests/helpers/githubForgeStub";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import type { Forge } from "./forge";
+import { type Forge, ForgeError } from "./forge";
 import { BitbucketForge } from "./providers/bitbucket/bitbucketForge";
 import { DataCenterForge } from "./providers/bitbucket/dataCenterForge";
 import { ForgejoForge } from "./providers/forgejo/forgejoForge";
@@ -58,6 +58,48 @@ const answering =
   (list: (query: URLSearchParams) => unknown): typeof fetch =>
   async (input) =>
     Response.json(list(new URL(String(input)).searchParams));
+
+/**
+ * Forgejo through a stand-in `forgejo-axi` run as a child once per lookup. Forgejo's list takes no
+ * branch or base, so the program prints every open pull request into the repository that `listed`
+ * says it read, in forgejo-axi's paged answer, which says whether it read the list to its end.
+ */
+function forgejoListing(listed: () => { read: Open[]; complete: boolean }): ForgejoForge {
+  const base = "https://forgejo.example.com";
+  const folder = scratchDir("infinitary-forgejo-lookup-");
+  const answer = join(folder, "answer.json");
+  const program = join(folder, "forgejo-axi");
+  writeFileSync(program, `#!/bin/sh\nexec cat '${answer}'\n`);
+  chmodSync(program, 0o755);
+  return new ForgejoForge(
+    { kind: "forgejo", host: "forgejo.example.com", owner: "lab", name: "app", dir: "/r" },
+    { base, host: "forgejo.example.com" },
+    {
+      program: {
+        // The app finds the program before each run, so the program prints what is listed then.
+        find: () => {
+          const { read, complete } = listed();
+          const data = read.map((item) => ({
+            number: item.number,
+            title: "fix: the meter",
+            body: "Why",
+            state: "open",
+            merged: false,
+            html_url: `${base}/lab/app/pulls/${item.number}`,
+            head: {
+              ref: item.branch,
+              sha: HEAD,
+              repo: { full_name: item.from === "fork" ? "someone/app" : "lab/app" },
+            },
+            base: { ref: item.base, repo: { full_name: "lab/app" } },
+          }));
+          writeFileSync(answer, JSON.stringify({ data, page_info: { complete } }));
+          return program;
+        },
+      },
+    },
+  );
+}
 
 const HOSTS: Host[] = [
   {
@@ -213,42 +255,7 @@ const HOSTS: Host[] = [
     name: "Forgejo",
     others: [OTHER_BRANCH, FORK_BRANCH],
     budgetMs: 15_000,
-    make: async (open) => {
-      const base = "https://forgejo.example.com";
-      const folder = scratchDir("infinitary-forgejo-lookup-");
-      const answer = join(folder, "answer.json");
-      const program = join(folder, "forgejo-axi");
-      writeFileSync(program, `#!/bin/sh\nexec cat '${answer}'\n`);
-      chmodSync(program, 0o755);
-      return new ForgejoForge(
-        { kind: "forgejo", host: "forgejo.example.com", owner: "lab", name: "app", dir: "/r" },
-        { base, host: "forgejo.example.com" },
-        {
-          program: {
-            // The app finds the program before each run, so the program prints what is open then:
-            // forgejo-axi's paged answer to the list, every open pull request into the repository.
-            find: () => {
-              const data = open().map((item) => ({
-                number: item.number,
-                title: "fix: the meter",
-                body: "Why",
-                state: "open",
-                merged: false,
-                html_url: `${base}/lab/app/pulls/${item.number}`,
-                head: {
-                  ref: item.branch,
-                  sha: HEAD,
-                  repo: { full_name: item.from === "fork" ? "someone/app" : "lab/app" },
-                },
-                base: { ref: item.base, repo: { full_name: "lab/app" } },
-              }));
-              writeFileSync(answer, JSON.stringify({ data, page_info: { complete: true } }));
-              return program;
-            },
-          },
-        },
-      );
-    },
+    make: async (open) => forgejoListing(() => ({ read: open(), complete: true })),
   },
 ];
 
@@ -284,4 +291,54 @@ describe("a lookup of a branch's open request by head and base (#354)", () => {
       }
       expect(wrong).toEqual([]);
     });
+});
+
+// A list forgejo-axi did not read to its end holds only its first pull requests: what it read may
+// still name the one asked for, and otherwise the answer is unknown, never that none is open.
+describe("a Forgejo lookup in a list read only in part", () => {
+  it("answers a request named among those read, or the branch's first read, else cannot tell", {
+    timeout: 15_000,
+  }, async () => {
+    let read: Open[] = [];
+    const forge = forgejoListing(() => ({ read, complete: false }));
+    const answered = (asked: Promise<{ number?: number } | null>) =>
+      asked.then(
+        (change) => change?.number ?? "none",
+        (caught: unknown) =>
+          caught instanceof ForgeError && caught.failure === "transient"
+            ? "unknown"
+            : `threw ${String(caught)}`,
+      );
+    const wrong: string[] = [];
+    const cases = lists([ONTO_MAIN, ONTO_STAGING, ONTO_RELEASE, OTHER_BRANCH, FORK_BRANCH]).filter(
+      (list) => list.length > 0,
+    );
+    expect(cases).toHaveLength(85);
+    for (read of cases) {
+      const own = read.filter((item) => item.branch === BRANCH && item.from === "here");
+      const check = (asked: string, answer: number | string, expected: number | "unknown") => {
+        if (answer !== expected)
+          wrong.push(
+            `${read.map((item) => `#${item.number}`).join(" ")} read, asked ${asked}: ${answer}, not ${expected}`,
+          );
+      };
+      for (const { base, number } of [ONTO_MAIN, ONTO_STAGING, ONTO_RELEASE]) {
+        const onto = own.find((item) => item.base === base)?.number;
+        check(base, await answered(forge.changeFor(BRANCH, { base })), onto ?? "unknown");
+        const known = own.some((item) => item.number === number);
+        check(
+          `#${number}`,
+          await answered(forge.changeFor(BRANCH, { number })),
+          known ? number : "unknown",
+        );
+      }
+      check("develop", await answered(forge.changeFor(BRANCH, { base: "develop" })), "unknown");
+      check(
+        "the branch alone",
+        await answered(forge.changeFor(BRANCH)),
+        own[0]?.number ?? "unknown",
+      );
+    }
+    expect(wrong).toEqual([]);
+  });
 });

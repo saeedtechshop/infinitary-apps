@@ -441,6 +441,7 @@
         "!tests/e2e-provider-addresses.bounded.test.ts",
         "!src/core/core.feedback.test.ts",
         "!src/core/core.forgejo.test.ts",
+        "!src/core/forge/changeLookup.bounded.test.ts",
         "!src/core/forge/forgejoDelivery.test.ts",
         "!src/core/forge/providers/forgejo/forgejoForge.test.ts",
         "!src/core/forge/providers/plainGit.test.ts",
