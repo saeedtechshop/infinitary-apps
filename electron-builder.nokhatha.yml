@@ -35,6 +35,6 @@ mac:
   # The release's sentences, in this app's name.
   extendInfo:
     CFBundleDisplayName: Nokhatha
-    NSMicrophoneUsageDescription: Nokhatha hears you only while you talk to it. What you say becomes text on this computer and is never stored.
+    NSMicrophoneUsageDescription: Nokhatha hears you only while you dictate or are on a call with your first mate. Dictation turns what you say into text on this computer, and a call sends it to the live voice model you picked. Nokhatha never keeps the sound.
     NSLocalNetworkUsageDescription: Nokhatha lists the computers on your network that have Remote Login on, so you can add one, reaches the computers you added, and lets your phone find this Mac.
     NSAppDataUsageDescription: A crewmate's search reached files that another app keeps. Nokhatha's work rarely needs them, so Don't Allow is usually fine.

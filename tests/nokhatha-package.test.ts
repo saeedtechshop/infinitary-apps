@@ -93,7 +93,7 @@ describe("Nokhatha's package (electron-builder.nokhatha.yml)", () => {
     expect(own.extends).toBe("./electron-builder.yml");
     expect(map(own.mac).identity).toBe("-");
     expect(map(own.mac).sign).toBe("./scripts/sign-nokhatha-mac.mjs");
-    expect(map(own.mac).hardenedRuntime).toBe(false);
+    expect(map(own.mac).hardenedRuntime).toBe(true);
   });
 
   it("is made in a folder the dev package's own check never reads", () => {
