@@ -17,6 +17,7 @@ import { hostDesktop, hostPlatform, hostPlatformProfile } from "../../core/platf
 import { relaunchInstalledCopy } from "../appImageRestart";
 import { electronAwakePort } from "../awakeHold";
 import { noteNoticedCard, noteNotifiedCard } from "../notifiedCard";
+import { ownPackage } from "../ownPackage";
 import { followProcessesGone } from "../processesGone";
 import { packagedFlavor, readPackageJsonAt } from "../userDataDir";
 import { appWindows, frontWindows } from "../windows";
@@ -241,6 +242,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
         options.flavor ??
         (app.isPackaged ? packagedFlavor(readPackageJsonAt(app.getAppPath())) : "dev"),
       ...(options.sourceOnOwnData ? { sourceOnOwnData: true } : {}),
+      ...(ownPackage() ? { ownPackage: true } : {}),
     },
     ...(options.frameLib ? { frameLib: options.frameLib } : {}),
     // Electron's Linux shell.openExternal resolves even when xdg-open fails or
@@ -257,6 +259,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     app.isPackaged &&
     !isolatedUserDataDir &&
     packagedFlavor(readPackageJsonAt(app.getAppPath())) === "release" &&
+    !ownPackage() &&
     options.prepareUpdateRestart
       ? { macUpdates: createMacUpdateDriver(options.prepareUpdateRestart) }
       : {}),

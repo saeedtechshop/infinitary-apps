@@ -1,3 +1,4 @@
+import { ownPackagePage } from "@shared/ownPackage";
 import type { UpdateStatus } from "@shared/update";
 import { UPDATE_WORDS, UPDATE_WORK_WORDS } from "@shared/updateWords";
 import { useEffect, useState } from "react";
@@ -220,6 +221,8 @@ export function UpdateStepButtons({
   hook?: boolean;
 }) {
   const checkSecond = step.secondary?.action === "check";
+  // Nokhatha never leads to the official app's releases page (docs/nokhatha.md).
+  if (step.primary.action === "release" && ownPackagePage()) return null;
   return (
     <div
       data-update-buttons=""

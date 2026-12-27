@@ -6389,6 +6389,7 @@
     </plurals>
     <string name="settingsGeneralResetQuestion">Đặt lại Infinitary trên máy tính này?</string>
     <string name="settingsGeneralResetQuestionBoth">Đặt lại Infinitary trên %1$s và máy tính này?</string>
+    <string name="settingsGeneralResetShared">Thao tác này cũng xóa các dự án, tác vụ và cài đặt của ứng dụng Infinitary trên máy Mac này, vì hai ứng dụng dùng chung chúng.</string>
     <string name="settingsGeneralResetUnreached">%1$s không phản hồi nên chưa có gì được đặt lại. Hãy thử lại khi máy đó trong tầm với.</string>
     <string name="settingsGeneralResetting">Đang đặt lại…</string>
     <string name="settingsGeneralShowInDock">Hiện trên Dock</string>

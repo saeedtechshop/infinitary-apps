@@ -12,6 +12,7 @@ import { broadcast } from "./ipc";
 import { followWindowCommands, moveCommands, shellCommands } from "./keyboard";
 import type { KeyReminderStore } from "./keyReminders";
 import { launchMarks } from "./launchMarks";
+import { ownPackage } from "./ownPackage";
 import { followPresence } from "./presence";
 import { followRendererRecovery } from "./rendererRecovery";
 import { bringWindowForward } from "./runCommand";
@@ -193,6 +194,7 @@ export function openMainWindow(start: MainWindowStart): {
             resetAllKeys: () => resetAllKeysAfterAsking(shell.keymap, focusedWindow()),
             whatsNew: () => notesShown,
             checksUpdates: () => updatesChecked,
+            noUpdates: ownPackage(),
           },
           isRelease,
         )

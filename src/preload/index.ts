@@ -6,6 +6,7 @@ import {
   localeFromArgv,
   textDirection,
 } from "@shared/i18n/languages";
+import { OWN_PACKAGE_ARGUMENT, OWN_PACKAGE_ATTRIBUTE } from "@shared/ownPackage";
 import {
   MAC_VERSION_ATTRIBUTE,
   macVersionFromArgv,
@@ -79,6 +80,8 @@ const markWindowMaterial = () => {
   if (macVersion !== null)
     document.documentElement?.setAttribute(MAC_VERSION_ATTRIBUTE, String(macVersion));
   if (cardOverlay) document.documentElement?.setAttribute(CARD_OVERLAY_ATTRIBUTE, "");
+  if (process.argv.includes(OWN_PACKAGE_ARGUMENT))
+    document.documentElement?.setAttribute(OWN_PACKAGE_ATTRIBUTE, "");
   document.documentElement?.setAttribute("lang", language);
   document.documentElement?.setAttribute("dir", textDirection(language));
   if (computerLocale)

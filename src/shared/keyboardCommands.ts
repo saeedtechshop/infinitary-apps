@@ -61,6 +61,8 @@ export type CommandRisk = "view" | "edit" | "navigate" | "close";
 export type CommandSection = "devices" | "secrets" | "secretsTab" | "calls";
 export type CommandSections = Partial<Record<CommandSection, boolean>> & {
   browserDisabled?: boolean;
+  /** Nokhatha, which never updates itself, offers no Check for updates (docs/nokhatha.md). */
+  ownPackage?: boolean;
 };
 
 export function isBrowserCommand(id: string): boolean {

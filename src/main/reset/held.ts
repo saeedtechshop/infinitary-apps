@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { removeAll } from "@core/removeWhole";
 import * as m from "@shared/i18n/messages.generated";
 import { languageOverride, startLanguage } from "@shared/i18n/start";
+import { saidByApp } from "../ownPackage";
 
 /** Try again, the box's first and default answer. */
 export const RESET_HELD_TRY_AGAIN = 0;
@@ -31,8 +32,8 @@ export async function showResetHeld(): Promise<void> {
       await dialog.showMessageBox({
         type: "warning",
         title: "Infinitary",
-        message: m.resetHeldMessage(),
-        detail: m.resetHeldDetail(),
+        message: saidByApp(m.resetHeldMessage()),
+        detail: saidByApp(m.resetHeldDetail()),
         buttons: [m.resetHeldTryAgain(), m.resetHeldQuit()],
         defaultId: RESET_HELD_TRY_AGAIN,
         cancelId: 1,

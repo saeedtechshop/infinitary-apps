@@ -1076,6 +1076,27 @@ describe("the Nokhatha overlay", () => {
   });
 });
 
+describe("the Nokhatha overlay", () => {
+  // Intent: Nokhatha runs under Hardened Runtime; its local certificate has no
+  // Apple team, so library validation must be off or it exits at launch.
+  it("signs with the hardened runtime and an entitlements file that disables library validation", () => {
+    const nokhatha = loadYamlFile("electron-builder.nokhatha.yml") as {
+      mac: { hardenedRuntime?: unknown; entitlements?: string; entitlementsInherit?: string };
+    };
+    expect(nokhatha.mac.hardenedRuntime).toBe(true);
+    expect(nokhatha.mac.entitlements).toBe("packaging/nokhatha/entitlements.plist");
+    expect(nokhatha.mac.entitlementsInherit).toBe(nokhatha.mac.entitlements);
+    const plist = read(nokhatha.mac.entitlements as string);
+    const keys = [...plist.matchAll(/<key>([^<]+)<\/key>/g)].map((match) => match[1]);
+    expect(keys.sort()).toEqual([
+      "com.apple.security.cs.allow-jit",
+      "com.apple.security.cs.disable-library-validation",
+      "com.apple.security.device.audio-input",
+    ]);
+    expect(plist.match(/<true\/>/g)).toHaveLength(3);
+  });
+});
+
 describe("the signed channel workflow", () => {
   it.skipIf(process.platform !== "darwin")(
     "refuses a bundle whose version fields are not the release's numeric core, before launching it",

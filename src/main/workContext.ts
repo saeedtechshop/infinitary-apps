@@ -19,6 +19,7 @@ import { findOnPath } from "@core/userBin";
 import { SETTING_PREFIXES, settingFrom } from "@shared/envSettings";
 import type { BuildFlavor } from "@shared/userDataFolders";
 import { app } from "electron";
+import { ownPackage } from "./ownPackage";
 import { folderSpellingFor, readPackageJsonAt, runFlavor, sourceRunIsolated } from "./userDataDir";
 
 /**
@@ -67,7 +68,7 @@ export type WorkContext = {
    * sandbox").
    */
   personLauncher: Launcher;
-  /** Null when nothing may be set up in the background, as in a test. */
+  /** Null when nothing may be set up in the background, as in a test or in Nokhatha (./ownPackage.ts). */
   serviceManager: ServiceManager | null;
   backgroundEnv: Readonly<Record<string, string>>;
 };
@@ -140,7 +141,7 @@ export function workContext(isolatedUserData?: string): WorkContext {
     personLauncher: appLauncher(starts),
     serviceManager: standIn
       ? serviceManagerAt(platform, launchctlAt(standIn), env, app.isPackaged)
-      : isolated
+      : isolated || ownPackage()
         ? null
         : systemServiceManager(platform, env, app.isPackaged),
     backgroundEnv: app.isPackaged

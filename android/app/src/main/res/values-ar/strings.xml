@@ -7524,6 +7524,7 @@
     </plurals>
     <string name="settingsGeneralResetQuestion">هل تريد إعادة تعيين Infinitary على هذا الحاسوب؟</string>
     <string name="settingsGeneralResetQuestionBoth">هل تريد إعادة تعيين Infinitary على %1$s وعلى هذا الحاسوب؟</string>
+    <string name="settingsGeneralResetShared">يمحو هذا أيضًا مشاريع تطبيق Infinitary ومهامه وإعداداته على هذا الـ Mac، لأن التطبيقين يتشاركانها.</string>
     <string name="settingsGeneralResetUnreached">لم يستجب %1$s، لذا لم يُعَد تعيين أي شيء. أعد المحاولة عندما يصبح في المتناول.</string>
     <string name="settingsGeneralResetting">جارٍ إعادة التعيين…</string>
     <string name="settingsGeneralShowInDock">الإظهار في Dock</string>

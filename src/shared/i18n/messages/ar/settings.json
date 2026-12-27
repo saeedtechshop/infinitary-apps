@@ -1150,6 +1150,7 @@
   },
   "settingsGeneralResetQuestion": "هل تريد إعادة تعيين Infinitary على هذا الحاسوب؟",
   "settingsGeneralResetQuestionBoth": "هل تريد إعادة تعيين Infinitary على {home} وعلى هذا الحاسوب؟",
+  "settingsGeneralResetShared": "يمحو هذا أيضًا مشاريع تطبيق Infinitary ومهامه وإعداداته على هذا الـ Mac، لأن التطبيقين يتشاركانها.",
   "settingsGeneralResetUnreached": "لم يستجب {home}، لذا لم يُعَد تعيين أي شيء. أعد المحاولة عندما يصبح في المتناول.",
   "settingsGeneralResetting": "جارٍ إعادة التعيين…",
   "settingsGeneralShowInDock": "الإظهار في Dock",

@@ -6616,6 +6616,7 @@
     </plurals>
     <string name="settingsGeneralResetQuestion">Reset Infinitary on this computer?</string>
     <string name="settingsGeneralResetQuestionBoth">Reset Infinitary on %1$s and this computer?</string>
+    <string name="settingsGeneralResetShared">This also erases the projects, tasks and settings of the Infinitary app on this Mac, because the two share them.</string>
     <string name="settingsGeneralResetUnreached">%1$s did not answer, so nothing was reset. Try again once it is in reach.</string>
     <string name="settingsGeneralResetting">Resetting…</string>
     <string name="settingsGeneralShowInDock">Show in dock</string>

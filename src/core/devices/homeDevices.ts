@@ -476,7 +476,8 @@ export async function startHomeDevices(options: {
   // user on this Mac starts this one (docs/devices.md, "Joining by a command").
   const appBundle = appBundleOf({
     packaged,
-    executable: process.execPath,
+    // Nokhatha stays on the Mac that made it: another computer gets the published release.
+    executable: host.app.ownPackage ? "" : process.execPath,
     env: process.env,
     // An installed Linux app sends itself whole only as the AppImage it runs from.
     appImage:

@@ -5937,6 +5937,7 @@ object PhoneMessages {
     fun `settingsGeneralResetOpenTasks`(`count`: Int): String = PhoneWords.format("settingsGeneralResetOpenTasks", listOf(`count`), count = `count`)
     fun `settingsGeneralResetQuestion`(): String = PhoneWords.format("settingsGeneralResetQuestion", listOf())
     fun `settingsGeneralResetQuestionBoth`(`home`: String): String = PhoneWords.format("settingsGeneralResetQuestionBoth", listOf(`home`))
+    fun `settingsGeneralResetShared`(): String = PhoneWords.format("settingsGeneralResetShared", listOf())
     fun `settingsGeneralResetUnreached`(`home`: String): String = PhoneWords.format("settingsGeneralResetUnreached", listOf(`home`))
     fun `settingsGeneralResetting`(): String = PhoneWords.format("settingsGeneralResetting", listOf())
     fun `settingsGeneralShowInDock`(): String = PhoneWords.format("settingsGeneralShowInDock", listOf())

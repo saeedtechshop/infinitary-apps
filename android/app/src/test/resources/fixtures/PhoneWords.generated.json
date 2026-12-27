@@ -4986,6 +4986,7 @@
   {"said":{"m":"settingsGeneralResetOpenTasks","a":{"count":1234}},"words":"1,234 open tasks stop."},
   {"said":{"m":"settingsGeneralResetQuestion"},"words":"Reset Infinitary on this computer?"},
   {"said":{"m":"settingsGeneralResetQuestionBoth","a":{"home":"‹home›"}},"words":"Reset Infinitary on ‹home› and this computer?"},
+  {"said":{"m":"settingsGeneralResetShared"},"words":"This also erases the projects, tasks and settings of the Infinitary app on this Mac, because the two share them."},
   {"said":{"m":"settingsGeneralResetUnreached","a":{"home":"‹home›"}},"words":"‹home› did not answer, so nothing was reset. Try again once it is in reach."},
   {"said":{"m":"settingsGeneralResetting"},"words":"Resetting…"},
   {"said":{"m":"settingsGeneralShowInDock"},"words":"Show in dock"},

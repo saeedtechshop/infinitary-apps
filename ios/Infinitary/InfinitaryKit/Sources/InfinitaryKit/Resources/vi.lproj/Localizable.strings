@@ -5705,6 +5705,7 @@
 "settingsGeneralResetKeptFiles" = "Các tệp làm việc đã giữ của những tác vụ đã đóng, %1$@, cũng sẽ bị xóa.";
 "settingsGeneralResetQuestion" = "Đặt lại Infinitary trên máy tính này?";
 "settingsGeneralResetQuestionBoth" = "Đặt lại Infinitary trên %1$@ và máy tính này?";
+"settingsGeneralResetShared" = "Thao tác này cũng xóa các dự án, tác vụ và cài đặt của ứng dụng Infinitary trên máy Mac này, vì hai ứng dụng dùng chung chúng.";
 "settingsGeneralResetUnreached" = "%1$@ không phản hồi nên chưa có gì được đặt lại. Hãy thử lại khi máy đó trong tầm với.";
 "settingsGeneralResetting" = "Đang đặt lại…";
 "settingsGeneralShowInDock" = "Hiện trên Dock";

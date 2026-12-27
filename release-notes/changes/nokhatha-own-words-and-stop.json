@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "nokhatha-own-words-and-stop",
+      "reason": "Repairs to Nokhatha, this fork's own Mac package for one person, which is never published; each change reads the package's own stamp, so nothing a person sees in the published app changes."
+    }
+  ]
+}

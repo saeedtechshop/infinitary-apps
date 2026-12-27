@@ -128,7 +128,21 @@ async function finishAskedReset(windowless = false): Promise<boolean> {
   }
 }
 
-if (word) {
+// Nokhatha, this fork's own package (./ownPackage.ts), runs only as its window, and only while the
+// official app does not have the folder: anything else it answers here and goes no further.
+async function ownPackageStops(): Promise<boolean> {
+  const { ownPackage } = await import("./ownPackage");
+  if (!ownPackage() || word || status || link || help) return false;
+  const { startStops } = await import("./ownPackageStart");
+  return startStops(
+    run ? "run" : work ? "work" : boot ? "start-at-boot" : reset ? "reset" : null,
+    commandDataChoice,
+  );
+}
+
+if (await ownPackageStops()) {
+  // It said why, and ends by itself.
+} else if (word) {
   const { showPersonWord } = await import("./personWord");
   void showPersonWord(word);
 } else if (work) {

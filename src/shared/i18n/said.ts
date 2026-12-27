@@ -3,6 +3,7 @@ import { currentLanguage, inLanguage } from "./current.ts";
 import { formatList, formatTime } from "./format.ts";
 import { SOURCE_LANGUAGE } from "./languages.ts";
 import { MESSAGE_FILLS, MESSAGES, type MessageName } from "./messages.generated.ts";
+import { inOwnName } from "./ownname.ts";
 
 /**
  * The app's own words saved as a fact (docs/i18n.md, "Saved facts"): a
@@ -140,7 +141,8 @@ export function wordSaid(fact: Said | SaidPart): string | undefined {
     input[blank] = filled;
   }
   const word = MESSAGES[fact.m] as (input: Record<string, string | number>) => string;
-  return word(input);
+  // What a reset says afterwards takes the app's own name, as its row does (./ownname.ts).
+  return fact.m.startsWith("feedResetRemoval") ? inOwnName(word(input)) : word(input);
 }
 
 /**

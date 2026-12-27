@@ -77,13 +77,15 @@ export function formatChangeDue(dataDir: string): boolean {
  * copy replaces the older one. It is made beside its final place and moved
  * there whole, so a start that ends partway keeps the older copy and the
  * next start copies again. `copy` is `privateCopy`, which clones where the
- * disk can.
+ * disk can, and `folder` the copy's name in the data folder: Nokhatha keeps
+ * one of its own (src/shared/ownPackage.ts).
  */
 export function keepRecordBeforeSourceRun(
   dataDir: string,
   copy: (from: string, to: string) => void = privateCopy,
+  folder: string = SOURCE_RUN_COPY_DIR,
 ): string | null {
-  const kept = join(dataDir, SOURCE_RUN_COPY_DIR);
+  const kept = join(dataDir, folder);
   // No record yet, as on a fresh computer or a view of another home: there
   // is nothing to go back to, and the first record this folder gets is kept
   // by the run that first finds it.

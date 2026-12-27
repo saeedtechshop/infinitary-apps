@@ -1,6 +1,7 @@
 import * as m from "@shared/i18n/messages.generated";
 import type { ResetAnswer } from "@shared/reset";
 import { app } from "electron";
+import { saidByApp } from "../ownPackage";
 import { standaloneWindow } from "../savedDataRefusal";
 import { markRefusalWindow } from "../windows";
 import type { ResetPlace } from "./inApp";
@@ -70,9 +71,9 @@ export async function showCouldNotStart(input: {
   await followResetScreen({
     win,
     words: {
-      title: m.resetCouldNotStartTitle(),
+      title: saidByApp(m.resetCouldNotStartTitle()),
       message: m.resetCouldNotStartMessage(),
-      next: m.resetCouldNotStartNext(),
+      next: saidByApp(m.resetCouldNotStartNext()),
     },
     again: true,
     reset: input.reset,

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { OWN_PACKAGE_UPDATES } from "./ownPackage";
 import { updateChannelSchema } from "./updateChannel";
 import { UPDATE_PROBLEMS } from "./updateWords";
 
@@ -170,7 +171,9 @@ export type PresenceSettings = z.infer<typeof presenceSettingsSchema>;
 /**
  * A copy whose installation the app could not confirm cannot check for
  * updates: it keeps its explanation and the releases page, and the app
- * menu's Check for Updates… is greyed out.
+ * menu's Check for Updates… is greyed out. So does Nokhatha, whose updates
+ * are its next build (./ownPackage.ts).
  */
 export const checksUpdates = (status: UpdateStatus | null): boolean =>
-  status?.problem !== UPDATE_PROBLEMS.unknownInstallation;
+  status?.problem !== UPDATE_PROBLEMS.unknownInstallation &&
+  status?.problem !== OWN_PACKAGE_UPDATES;

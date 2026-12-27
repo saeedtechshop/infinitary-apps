@@ -1050,6 +1050,7 @@
   },
   "settingsGeneralResetQuestion": "이 컴퓨터의 Infinitary를 재설정할까요?",
   "settingsGeneralResetQuestionBoth": "{home}와 이 컴퓨터의 Infinitary를 재설정할까요?",
+  "settingsGeneralResetShared": "이 Mac의 Infinitary 앱에 있는 프로젝트, 작업, 설정도 함께 지워져요. 두 앱이 이를 함께 쓰기 때문이에요.",
   "settingsGeneralResetUnreached": "{home}에서 응답이 없어서 아무것도 재설정하지 않았어요. 연결되면 다시 시도하세요.",
   "settingsGeneralResetting": "재설정하는 중…",
   "settingsGeneralShowInDock": "Dock에 표시",

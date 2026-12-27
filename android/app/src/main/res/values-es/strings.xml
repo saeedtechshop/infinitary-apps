@@ -6843,6 +6843,7 @@
     </plurals>
     <string name="settingsGeneralResetQuestion">¿Restablecer Infinitary en esta computadora?</string>
     <string name="settingsGeneralResetQuestionBoth">¿Restablecer Infinitary en %1$s y en esta computadora?</string>
+    <string name="settingsGeneralResetShared">Esto también borra los proyectos, las tareas y la configuración de la app Infinitary en esta Mac, porque las dos apps los comparten.</string>
     <string name="settingsGeneralResetUnreached">%1$s no respondió, así que no se restableció nada. Vuelve a intentarlo cuando esté a tu alcance.</string>
     <string name="settingsGeneralResetting">Restableciendo…</string>
     <string name="settingsGeneralShowInDock">Mostrar en el Dock</string>
