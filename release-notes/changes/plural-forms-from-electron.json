@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "plural-forms-from-electron",
+      "reason": "The message check reads each language's plural forms from the installed Electron instead of the Node that runs it, so Node 26's newer Vietnamese rules no longer fail the check; only how the project is checked changes."
+    }
+  ]
+}

@@ -13,6 +13,7 @@ import {
   sortedGlossary,
 } from "../scripts/generate-messages";
 import * as knowledgeWords from "../src/panels/knowledge/messages.generated";
+import { scratchDir } from "./helpers/scratchDirs";
 
 // The approved plan (INF-3674, question 5 and "What done looks like"): the
 // crewmate that changes the English writes every language's version in the
@@ -105,6 +106,19 @@ describe("the message compiler", () => {
         ),
       ]),
     );
+  });
+
+  // The defect this guards: the Node that runs the check can carry newer
+  // plural rules than the app's own Electron. Node 26's CLDR 49 gives
+  // Vietnamese a `one` form that Electron 43's CLDR 48 does not, and a check
+  // reading Node's rules refuses 289 Vietnamese messages the app words right
+  // while Node 24 passes them. The forms come from the installed Electron
+  // alone, so the verdict is the same under every Node.
+  it("refuses to judge the plural forms without the app's own Electron, rather than reading the Node that runs it", () => {
+    const bare = scratchDir("generate-messages-no-electron-");
+    expect(compileCatalogs(readCatalogs(), undefined, undefined, bare).problems).toEqual([
+      expect.stringContaining("the plural forms come from the app's own Electron"),
+    ]);
   });
 
   it("refuses a hand-written pseudo-language and a placeholder that is not one", () => {

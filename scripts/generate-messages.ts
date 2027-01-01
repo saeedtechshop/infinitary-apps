@@ -40,6 +40,7 @@
  * the bare run would write, and leaves them as they are when a catalog has a
  * problem, which `--check` names next.
  */
+import { spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -253,14 +254,67 @@ function placeholdersOf(message: Message): string[] {
   return [...names].sort();
 }
 
-/** The plural forms a language's messages must each give, from the runtime's own plural rules. */
-function categoriesOf(tag: string): string[] {
-  return [...new Intl.PluralRules(tag).resolvedOptions().pluralCategories].sort();
+/** Each language's plural forms as an Electron read them, by the Electron and the tag: tests and builds compile the catalogs many times in one process. */
+const pluralFormsRead = new Map<string, readonly string[] | undefined>();
+
+/**
+ * The plural forms each language's messages must give, by its tag, as the
+ * app's own runtime picks them: the Electron installed in `root`, run as Node
+ * (docs/i18n.md, "The catalog"). The Node that runs this compiler can carry
+ * newer plural rules than Electron's, as Node 26's CLDR 49 gives Vietnamese a
+ * `one` form that Electron 43's CLDR 48 does not, so a verdict read from it
+ * would change with the Node that runs the check. A tag Electron cannot read
+ * has no entry. Throws, saying what to do, when the Electron cannot run.
+ */
+export function appPluralForms(tags: readonly string[], root = "."): Record<string, readonly string[]> {
+  const electron = join(root, "node_modules", "electron");
+  const named = join(electron, "path.txt");
+  const binary = existsSync(named) ? join(electron, "dist", readFileSync(named, "utf8").trim()) : "";
+  if (!binary || !existsSync(binary))
+    throw new Error(
+      `the plural forms come from the app's own Electron, and ${electron} holds none; run pnpm install`,
+    );
+  const key = (tag: string) => `${binary}\0${tag}`;
+  const unread = tags.filter((tag) => !pluralFormsRead.has(key(tag)));
+  if (unread.length) {
+    const script = [
+      "const forms = {};",
+      `for (const tag of ${JSON.stringify(unread)}) {`,
+      "  try { forms[tag] = [...new Intl.PluralRules(tag).resolvedOptions().pluralCategories].sort(); } catch {}",
+      "}",
+      "process.stdout.write(JSON.stringify(forms));",
+    ].join("\n");
+    const run = spawnSync(binary, ["-e", script], {
+      encoding: "utf8",
+      env: { ...process.env, ELECTRON_RUN_AS_NODE: "1" },
+      timeout: 60_000,
+    });
+    if (run.status !== 0)
+      throw new Error(
+        `the app's own Electron (${binary}) could not read the plural forms: ${run.error?.message ?? (run.stderr.trim() || `exit ${run.status}`)}`,
+      );
+    const read = JSON.parse(run.stdout) as Record<string, string[]>;
+    for (const tag of unread) pluralFormsRead.set(key(tag), read[tag]);
+  }
+  const forms: Record<string, readonly string[]> = {};
+  for (const tag of tags) {
+    const read = pluralFormsRead.get(key(tag));
+    if (read) forms[tag] = read;
+  }
+  return forms;
 }
 
-function checkPluralForms(message: Message, tag: string, where: string, problems: string[]): void {
+function checkPluralForms(
+  message: Message,
+  tag: string,
+  where: string,
+  problems: string[],
+  pluralForms: Record<string, readonly string[]> | undefined,
+): void {
   if (message.kind !== "plural") return;
-  const wanted = categoriesOf(tag);
+  // Forms the Electron could not read are one problem already, named once for every message.
+  const wanted = pluralForms?.[tag];
+  if (!wanted) return;
   const given = [...message.forms.keys()].sort();
   const missing = wanted.filter((category) => !given.includes(category));
   const unused = given.filter((category) => !wanted.includes(category));
@@ -295,7 +349,13 @@ function parseCatalog(tag: string, source: string, problems: string[]): Catalog 
   return catalog;
 }
 
-function checkTranslation(tag: string, catalog: Catalog, source: Catalog, problems: string[]): void {
+function checkTranslation(
+  tag: string,
+  catalog: Catalog,
+  source: Catalog,
+  problems: string[],
+  pluralForms: Record<string, readonly string[]> | undefined,
+): void {
   for (const id of source.keys()) {
     if (!catalog.has(id))
       problems.push(`${catalogFile(tag, id)}: ${id} is missing; translate it in the change that wrote the English`);
@@ -313,7 +373,7 @@ function checkTranslation(tag: string, catalog: Catalog, source: Catalog, proble
     if (message.kind === "plural" && english.kind === "plural" && message.selector !== english.selector) {
       problems.push(`${where}: counts "${message.selector}" where English counts "${english.selector}"`);
     }
-    checkPluralForms(message, tag, where, problems);
+    checkPluralForms(message, tag, where, problems, pluralForms);
   }
 }
 
@@ -714,8 +774,16 @@ function androidMessageFiles(english: Catalog, catalogs: Map<string, Catalog>): 
   return files;
 }
 
-/** Every catalog checked and compiled: the compiled file's text, the panels' and the phone's files by path, and each problem found. */
-export function compileCatalogs(sources: Record<string, string>, infoPlist?: string, shortcutsSwift?: string): {
+/**
+ * Every catalog checked and compiled: the compiled file's text, the panels' and the phone's files by path, and each
+ * problem found. `root` is the project whose installed Electron gives each language's plural forms (`appPluralForms`).
+ */
+export function compileCatalogs(
+  sources: Record<string, string>,
+  infoPlist?: string,
+  shortcutsSwift?: string,
+  root = ".",
+): {
   output: string;
   inline: string;
   translations: Record<string, string>;
@@ -740,7 +808,17 @@ export function compileCatalogs(sources: Record<string, string>, infoPlist?: str
   const english: Catalog = new Map(
     [...parseCatalog(SOURCE_LANGUAGE, englishSource, problems)].sort(([a], [b]) => byName(a, b)),
   );
-  for (const [id, message] of english) checkPluralForms(message, SOURCE_LANGUAGE, `${catalogFile(SOURCE_LANGUAGE, id)}: ${id}`, problems);
+  let pluralForms: Record<string, readonly string[]> | undefined;
+  try {
+    pluralForms = appPluralForms(
+      Object.keys(sources).filter((tag) => !isPseudoLanguage(tag)),
+      root,
+    );
+  } catch (error) {
+    problems.push(`${CATALOG_DIR}: ${(error as Error).message}`);
+  }
+  for (const [id, message] of english)
+    checkPluralForms(message, SOURCE_LANGUAGE, `${catalogFile(SOURCE_LANGUAGE, id)}: ${id}`, problems, pluralForms);
   const translations: [string, Catalog][] = [];
   for (const [tag, source] of Object.entries(sources).sort(([a], [b]) => a.localeCompare(b, "en"))) {
     if (tag === SOURCE_LANGUAGE) continue;
@@ -755,7 +833,7 @@ export function compileCatalogs(sources: Record<string, string>, infoPlist?: str
       continue;
     }
     const catalog = parseCatalog(tag, source, problems);
-    checkTranslation(tag, catalog, english, problems);
+    checkTranslation(tag, catalog, english, problems, pluralForms);
     translations.push([tag, catalog]);
   }
   const pseudo: [string, Catalog][] = PSEUDO_LANGUAGES.map((tag) => [
@@ -1180,7 +1258,7 @@ function writeIfChanged(path: string, text: string): void {
  * (docs/i18n.md, "The catalog").
  */
 export function writeCompiledMessages(root = "."): void {
-  writeCompiled(root, compileCatalogs(readCatalogs(root)));
+  writeCompiled(root, compileCatalogs(readCatalogs(root), undefined, undefined, root));
 }
 
 /**
@@ -1198,7 +1276,7 @@ export function inlineCatalogPlugin(root: string): { name: string; enforce: "pre
     enforce: "pre",
     load(id) {
       if (id.split("?")[0] !== compiled) return undefined;
-      inline ??= compileCatalogs(readCatalogs(root)).inline;
+      inline ??= compileCatalogs(readCatalogs(root), undefined, undefined, root).inline;
       return inline;
     },
   };
